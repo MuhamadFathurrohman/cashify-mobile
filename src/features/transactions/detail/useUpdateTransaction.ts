@@ -1,5 +1,3 @@
-import { dashboardKeys } from "@/features/dashboard/useDashboard";
-import { reportKeys } from "@/features/reports/reportQueries";
 import { apiClient } from "@/lib/api/client";
 import type {
     Transaction,
@@ -7,6 +5,7 @@ import type {
     UpdateTransactionRequest,
 } from "@/types/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateTransactionSideEffects } from "../transactionInvalidation";
 import { transactionKeys } from "../transactionKeys";
 
 interface UpdateTransactionVariables {
@@ -39,9 +38,7 @@ export function useUpdateTransaction() {
             );
             // Sengaja tanpa return/await: layar boleh ditutup segera, sementara
             // riwayat, Beranda, dan Laporan menyegarkan diri di latar belakang.
-            void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-            void queryClient.invalidateQueries({ queryKey: reportKeys.all });
-            void queryClient.invalidateQueries({ queryKey: transactionKeys.all });
+            invalidateTransactionSideEffects(queryClient);
         },
     });
 }

@@ -1,8 +1,6 @@
-import { dashboardKeys } from "@/features/dashboard/useDashboard";
-import { reportKeys } from "@/features/reports/reportQueries";
 import { apiClient } from "@/lib/api/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { transactionKeys } from "../transactionKeys";
+import { invalidateTransactionSideEffects } from "../transactionInvalidation";
 
 async function deleteTransaction(id: string): Promise<void> {
     // DELETE soft delete membalas 204 tanpa body
@@ -22,9 +20,7 @@ export function useDeleteTransaction() {
         // query detail masih diamati layar yang sedang menutup diri; invalidasi sudah
         // membuatnya basi sehingga pemuatan berikutnya mengambil data terbaru.
         onSettled: () => {
-            void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-            void queryClient.invalidateQueries({ queryKey: reportKeys.all });
-            void queryClient.invalidateQueries({ queryKey: transactionKeys.all });
+            invalidateTransactionSideEffects(queryClient);
         },
     });
 }
