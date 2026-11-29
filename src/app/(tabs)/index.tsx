@@ -9,6 +9,9 @@ import { HomeHeader } from "@/features/dashboard/HomeHeader";
 import { RecentTransactions } from "@/features/dashboard/RecentTransaction";
 import { groupCashflow } from "@/features/dashboard/cashflow";
 import { useDashboard } from "@/features/dashboard/useDashboard";
+import { useWhatsAppStatus } from "@/features/whatsapp/useWhatsApp";
+import { WhatsAppLinkBanner } from "@/features/whatsapp/WhatsAppLinkBanner";
+import { useUIStore } from "@/stores/ui.store";
 import { ApiRequestError } from "@/lib/api/client";
 import {
   currentDay,
@@ -34,6 +37,9 @@ export default function HomeScreen() {
   const router = useRouter();
   const tabBarSpace = useTabBarClearance();
   const fullName = useAuthStore((state) => state.user?.full_name);
+  const whatsapp = useWhatsAppStatus();
+  const bannerDismissed = useUIStore((state) => state.isWhatsAppBannerDismissed);
+  const dismissBanner = useUIStore((state) => state.dismissWhatsAppBanner);
   const month = currentMonth();
   const { data, error, isError, isRefetching, refetch } = useDashboard(month);
   const [selectedBucket, setSelectedBucket] = useState<number | null>(null);
@@ -112,6 +118,14 @@ export default function HomeScreen() {
             onSelect={handleSelectBucket}
           />
         </View>
+        {!bannerDismissed && !whatsapp.isPending && whatsapp.data?.status !== "verified" ? (
+          <WhatsAppLinkBanner
+            variant="banner"
+            status={whatsapp.data?.status}
+            onPress={() => router.push("/whatsapp-link")}
+            onDismiss={dismissBanner}
+          />
+        ) : null}
         <RecentTransactions
           items={data.recent_transactions}
           onSeeAll={goToHistory}
