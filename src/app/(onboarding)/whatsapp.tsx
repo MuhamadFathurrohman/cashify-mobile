@@ -3,6 +3,7 @@ import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
 import { notify } from "@/components/ui/notify";
 import { StepDots } from "@/components/ui/StepIndicator";
 import { useCompleteOnboarding } from "@/features/profile/useProfile";
+import { normalizePhone } from "@/features/whatsapp/phoneInput";
 import {
   useLinkWhatsApp,
   useWhatsAppStatus,
@@ -12,58 +13,20 @@ import {
   WhatsAppButtonSkeleton,
   WhatsAppCardSkeleton,
 } from "@/features/whatsapp/WhatsAppSkeleton";
+import { WhatsAppPhoneForm } from "@/features/whatsapp/WhatsAppPhoneForm";
 import { useKeyboardAwareScreen } from "@/hooks/useKeyboardAwareScreen";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
 import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Keyboard,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-// ─── Aset lokal ───────────────────────────────────────────────────────────────
-const iconWhatsapp = require("@/assets/icons/icon-whatsapp.png");
-
-// ─── Fitur WhatsApp (sesuai fungsi backend: input transaksi via chat) ─────────
-const FEATURES = [
-  {
-    icon: "chatbubble-outline" as const,
-    label: "Catat transaksi cukup dengan chat WhatsApp",
-  },
-  {
-    icon: "create-outline" as const,
-    label: "Ketik pengeluaran, bot langsung mencatatnya",
-  },
-  {
-    icon: "checkmark-circle-outline" as const,
-    label: "Transaksi tersimpan otomatis tanpa buka app",
-  },
-] as const;
-
-// ─── Helper ───────────────────────────────────────────────────────────────────
-// Backend memvalidasi E.164 ketat dan tidak menormalisasi: +62, digit pertama 1-9,
-// 8-12 digit setelahnya. Awalan 0 atau 62 yang diketik user dibuang di sini.
-function normalizePhone(input: string): string | null {
-  let national = input.replace(/\D/g, "");
-  if (national.startsWith("62")) national = national.slice(2);
-  else if (national.startsWith("0")) national = national.slice(1);
-  return /^[1-9]\d{7,11}$/.test(national) ? `+62${national}` : null;
-}
-
-// Tampilan input memakai strip (3-4-sisa); permintaan ke backend tetap digits
-function formatPhoneDisplay(digits: string): string {
-  if (!digits) return "";
-  if (digits.length <= 3) return digits;
-  if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
-  return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
-}
 
 // ─── Komponen ─────────────────────────────────────────────────────────────────
 export default function OnboardingWhatsAppScreen() {
@@ -320,119 +283,14 @@ export default function OnboardingWhatsAppScreen() {
             </View>
           ) : (
             /* ── Form hubungkan nomor ── */
-            <Animated.View
-              layout={LinearTransition.duration(180)}
-              className="w-full rounded-[24px] bg-white px-[25px] py-[22px] mt-1 gap-4"
-              style={{
-                borderWidth: 1,
-                borderColor: "rgba(222,233,252,0.4)",
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 1 },
-                shadowOpacity: 0.05,
-                shadowRadius: 1,
-                elevation: 1,
-              }}
-            >
-              {/* Judul & deskripsi */}
-              <View className="gap-[5px]">
-                <View className="flex-row items-center gap-2">
-                  <Image
-                    source={iconWhatsapp}
-                    className="h-9 w-9"
-                    resizeMode="contain"
-                  />
-                  <Text className="font-sans text-[#001d37] text-[20px] font-bold tracking-[-0.5px] leading-[25px]">
-                    Hubungkan WhatsApp
-                  </Text>
-                </View>
-                <Text className="font-sans text-[#74777e] text-[13px] font-normal leading-[21px]">
-                  Catat pengeluaran dan pemasukan langsung dari WhatsApp-mu.
-                </Text>
-              </View>
-
-              {/* Divider 1 — setelah judul & deskripsi */}
-              <View style={{ height: 1, backgroundColor: "#dee9fc" }} />
-
-              {/* Daftar fitur dan divider bawahnya disembunyikan saat keyboard
-                  terbuka agar kartu tidak terlalu tinggi dan tidak ada dua divider */}
-              {!keyboardVisible && (
-                <Animated.View exiting={FadeOut.duration(120)}>
-                  <View>
-                    {FEATURES.map((feature) => (
-                      <View
-                        key={feature.label}
-                        className="flex-row items-center gap-3 py-[9px]"
-                      >
-                        <Ionicons
-                          name={feature.icon}
-                          size={16}
-                          color="#006c50"
-                        />
-                        <Text className="font-sans text-[#43474d] text-[13px] font-normal leading-[18px] flex-1">
-                          {feature.label}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-
-                  {/* Divider 2 — sebelum input nomor */}
-                  <View style={{ height: 1, backgroundColor: "#dee9fc" }} />
-                </Animated.View>
-              )}
-
-              {/* Input nomor */}
-              <View className="gap-2">
-                <Text className="font-sans text-[#001d37] text-[12px] font-semibold tracking-[-0.3px] leading-[18px]">
-                  Nomor WhatsApp
-                </Text>
-
-                <View className="flex-row items-center gap-[10px]">
-                  {/* Prefix +62 */}
-                  <View
-                    className="h-[50px] px-[14px] items-center justify-center rounded-[12px]"
-                    style={{ backgroundColor: "#dee9fc" }}
-                  >
-                    <Text className="font-sans text-[#001d37] text-[14px] font-medium leading-[21px]">
-                      +62
-                    </Text>
-                  </View>
-
-                  {/* Input field */}
-                  <View
-                    className="flex-1 h-[50px] rounded-[16px] bg-white px-[16px] justify-center"
-                    style={{
-                      borderWidth: 1,
-                      borderColor: phoneError ? "#f87171" : "#dee9fc",
-                    }}
-                  >
-                    <TextInput
-                      ref={phoneRef}
-                      value={formatPhoneDisplay(phone)}
-                      onChangeText={handleChangePhone}
-                      keyboardType="phone-pad"
-                      placeholder="812-3456-7890"
-                      placeholderTextColor="rgba(116,119,126,0.7)"
-                      className="font-sans text-[#001d37] text-[14px] font-normal leading-[21px]"
-                      style={{ padding: 0 }}
-                      underlineColorAndroid="transparent"
-                      editable={!isBusy}
-                      maxLength={16}
-                      accessibilityLabel="Nomor WhatsApp tanpa kode negara"
-                    />
-                  </View>
-                </View>
-
-                {phoneError ? (
-                  <Text className="font-sans text-red-500 text-[11px] leading-[14px] pl-[4px]">
-                    {phoneError}
-                  </Text>
-                ) : (
-                  <Text className="font-sans text-[#74777e] text-[11px] font-normal leading-[16.5px]">
-                    Contoh: 812-3456-7890
-                  </Text>
-                )}
-              </View>
-            </Animated.View>
+            <WhatsAppPhoneForm
+              phone={phone}
+              onChangePhone={handleChangePhone}
+              phoneError={phoneError}
+              isBusy={isBusy}
+              keyboardVisible={keyboardVisible}
+              inputRef={phoneRef}
+            />
           )}
         </View>
       </KeyboardScreen>
