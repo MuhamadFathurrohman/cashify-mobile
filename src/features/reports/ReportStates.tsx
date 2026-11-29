@@ -28,6 +28,50 @@ export function ReportEmptyState({ label }: ReportEmptyStateProps) {
   );
 }
 
+// Skeleton kartu "Anggaran & Realisasi". Tingginya mengikuti kartu asli supaya
+// tidak ada lompatan saat skeleton terpadu diganti konten.
+export function ReportBudgetSkeletonBlock() {
+  return (
+    <View className="rounded-2xl border border-[rgba(196,198,206,0.3)] bg-white p-5">
+      <View className="flex-row items-start justify-between">
+        <View className="gap-2">
+          <SkeletonBlock className="h-4 w-[150px] rounded-md" />
+          <SkeletonBlock className="h-3 w-[110px] rounded-md" />
+        </View>
+        <SkeletonBlock className="h-[22px] w-[80px] rounded-full" />
+      </View>
+
+      <SkeletonBlock className="mt-5 h-3 w-[122px] rounded-md" />
+      <SkeletonBlock className="mt-2 h-[24px] w-[180px] rounded-md" />
+      <SkeletonBlock className="mt-4 h-2 w-full rounded-full" />
+      <View className="mt-[10px] flex-row items-center justify-between">
+        <SkeletonBlock className="h-3 w-[92px] rounded-md" />
+        <SkeletonBlock className="h-3 w-[102px] rounded-md" />
+      </View>
+
+      <View className="mt-5 gap-4 border-t border-[rgba(196,198,206,0.3)] pt-4">
+        {[0, 1, 2].map((row) => (
+          <View key={row} className="gap-2">
+            <View className="flex-row items-center">
+              <SkeletonBlock className="h-10 w-10 rounded-2xl" />
+              <View className="ml-3 flex-1 gap-[6px]">
+                <SkeletonBlock className="h-4 w-[132px] rounded-md" />
+                <SkeletonBlock className="h-3 w-[110px] rounded-md" />
+              </View>
+              <SkeletonBlock className="h-[22px] w-[52px] rounded-full" />
+            </View>
+            <SkeletonBlock className="h-[6px] w-full rounded-full" />
+          </View>
+        ))}
+      </View>
+
+      <View className="mt-4 border-t border-[rgba(196,198,206,0.3)] pt-3">
+        <SkeletonBlock className="h-3 w-[186px] rounded-md" />
+      </View>
+    </View>
+  );
+}
+
 // Satu denyut untuk seluruh segmen Laporan. Tinggi tiap bagian mengikuti kartu
 // aslinya agar tidak ada lompatan saat data muncul.
 export function ReportSkeleton() {
@@ -55,6 +99,8 @@ export function ReportSkeleton() {
             ))}
           </View>
         </View>
+
+        <ReportBudgetSkeletonBlock />
 
         <View className="rounded-2xl border border-[rgba(196,198,206,0.3)] bg-white p-[21px]">
           <View className="flex-row items-start justify-between">

@@ -114,6 +114,12 @@ export default function AnalysisScreen() {
           month={reportMonth}
           period={reportPeriod}
           onPeriodChange={setReportPeriod}
+          onManageBudget={(budgetId) => {
+            // Kartu realisasi hanya menautkan ke Anggaran pada bulan berjalan.
+            // Bila anggaran belum ada, cukup pindah segmen agar dibuat di sana.
+            setTab("budget");
+            if (budgetId) budgetMonth.selectMonth(budgetId);
+          }}
         />
       )}
     </View>

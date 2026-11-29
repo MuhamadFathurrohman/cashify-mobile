@@ -17,6 +17,8 @@ import {
   ScrollView,
   View,
 } from "react-native";
+import { ReportBudgetCard } from "./ReportBudgetCard";
+import { ReportBudgetDetailSheet } from "./ReportBudgetDetailSheet";
 import { ReportCategorySection, type CategoryVisual } from "./ReportCategorySection";
 import { ReportInsightCard } from "./ReportInsightCard";
 import { ReportOverviewCard } from "./ReportOverviewCard";
@@ -29,6 +31,10 @@ import {
 } from "./reportInsights";
 import { useMonthlyReport, useReportWindow } from "./reportQueries";
 import { aggregateMonthlyReports } from "./reportWindow";
+import {
+  useReportBudgetMonth,
+  useReportBudgetWindow,
+} from "./useReportBudget";
 
 const LOAD_FALLBACK =
   "Laporan keuangan belum bisa dimuat. Coba lagi sebentar lagi.";
@@ -53,6 +59,9 @@ interface ReportSectionProps {
   month: string;
   period: ReportPeriod;
   onPeriodChange: (period: ReportPeriod) => void;
+  // Hanya dipanggil untuk bulan berjalan pada tab 1 Bulan. Tanpa id berarti
+  // pengguna harus pindah ke segmen Anggaran untuk membuat anggaran baru.
+  onManageBudget?: (budgetId?: string) => void;
 }
 
 // Segmen "Laporan" pada tab Analisis.
@@ -60,6 +69,7 @@ export function ReportSection({
   month,
   period,
   onPeriodChange,
+  onManageBudget,
 }: ReportSectionProps) {
   const tabBarSpace = useTabBarClearance();
   const isWindow = period !== "1";
@@ -81,7 +91,19 @@ export function ReportSection({
   const rangeReport = useReportWindow(month, windowMonths);
   const categories = useCategories("expense");
 
-  const activeFetching = isWindow ? rangeReport.isFetching : report.isFetching;
+  // Anggaran & Realisasi memakai sumber data terpisah dari laporan: daftar
+  // anggaran + detail bulan yang bersangkutan. Query jendela dinonaktifkan
+  // saat tab 1 Bulan agar tidak mengambil detail bertahap tanpa keperluan.
+  const budgetMonth = useReportBudgetMonth(month);
+  const budgetWindow = useReportBudgetWindow(month, windowMonths, isWindow);
+  const [budgetDetailOpen, setBudgetDetailOpen] = useState(false);
+
+  // Skeleton terpadu: laporan dan anggaran dianggap selesai hanya bila keduanya
+  // tidak sedang mengambil data. Ini mencegah kartu anggaran muncul belakangan.
+  const activeBudget = isWindow ? budgetWindow : budgetMonth;
+  const activeFetching =
+    (isWindow ? rangeReport.isFetching : report.isFetching) ||
+    activeBudget.isFetching;
 
   const visuals = useMemo(() => {
     const map = new Map<string, CategoryVisual>();
@@ -106,13 +128,14 @@ export function ReportSection({
   const refreshAll = useCallback(() => {
     setManualRefreshPeriod(period);
     setSwitchingPeriod(null);
+    activeBudget.retry();
     if (isWindow) {
       rangeReport.refetch();
     } else {
       void report.refetch();
       void previous.refetch();
     }
-  }, [isWindow, period, previous, rangeReport, report]);
+  }, [activeBudget, isWindow, period, previous, rangeReport, report]);
 
   const periodLabel = isWindow
     ? `${windowMonths} bulan terakhir`
@@ -121,8 +144,11 @@ export function ReportSection({
       : formatMonthLabel(month);
   const emptyLabel = isWindow ? periodLabel : formatMonthLabel(month);
 
-  const pending = isWindow ? rangeReport.isPending : report.isPending;
-  const isPeriodSwitching = switchingPeriod === period && activeFetching;
+  const pending =
+    (isWindow ? rangeReport.isPending : report.isPending) ||
+    activeBudget.isLoading;
+  const isPeriodSwitching =
+    switchingPeriod === period && (activeFetching || activeBudget.isLoading);
   const showSkeleton = pending || isPeriodSwitching;
   const refreshing = manualRefreshPeriod === period && activeFetching;
   const fatalError = isWindow
@@ -175,6 +201,22 @@ export function ReportSection({
           report={data}
           periodLabel={isWindow ? periodLabel : undefined}
         />
+        <ReportBudgetCard
+          summary={activeBudget.summary}
+          periodLabel={isWindow ? periodLabel : formatMonthLabel(month)}
+          isWindow={isWindow}
+          monthsInWindow={windowMonths || 1}
+          isError={activeBudget.isError}
+          partialError={activeBudget.partialError}
+          onRetry={activeBudget.retry}
+          onOpenDetail={() => setBudgetDetailOpen(true)}
+          onManageBudget={
+            !isWindow && month === currentMonth()
+              ? () => onManageBudget?.(activeBudget.summary?.budgetIds[0])
+              : undefined
+          }
+          visuals={visuals}
+        />
         {isWindow ? (
           <ReportPeriodTrendCard
             key={`${period}-${month}`}
@@ -203,6 +245,18 @@ export function ReportSection({
             retrying={refreshing}
           />
         </View>
+      ) : null}
+
+      {activeBudget.summary ? (
+        <ReportBudgetDetailSheet
+          visible={budgetDetailOpen}
+          onClose={() => setBudgetDetailOpen(false)}
+          summary={activeBudget.summary}
+          label={isWindow ? periodLabel : formatMonthLabel(month)}
+          isWindow={isWindow}
+          monthsInWindow={windowMonths || 1}
+          visuals={visuals}
+        />
       ) : null}
 
       <ScrollView
