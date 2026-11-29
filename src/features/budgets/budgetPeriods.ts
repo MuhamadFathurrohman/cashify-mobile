@@ -1,4 +1,4 @@
-import type { Budget } from "@/types/api";
+import type { Budget, BudgetStatus } from "@/types/api";
 import {
   currentDay,
   currentMonth,
@@ -99,4 +99,13 @@ export function pickDefaultMonth(
 export function formatPercent(percent: number): string {
   if (!Number.isFinite(percent)) return "0";
   return percent.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+}
+
+// ─── Warna status ────────────────────────────────────────────────────────────
+
+// Hijau hanya untuk aman; warning dan over memakai coral yang sama (keputusan
+// B-3). Satu sumber untuk kartu Anggaran dan kartu Anggaran & Realisasi di
+// Laporan supaya palet tidak bercabang dua.
+export function budgetStatusColor(status: BudgetStatus): string {
+  return status === "ok" ? "#006c50" : "#ed7658";
 }

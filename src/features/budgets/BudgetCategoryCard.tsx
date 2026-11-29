@@ -3,7 +3,7 @@ import { categoryIconName, TYPE_THEME } from "@/utils/categoryIconTheme";
 import { formatBalance, formatPlainRupiah } from "@/utils/money";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { Pressable, Text, View } from "react-native";
-import { formatPercent } from "./budgetPeriods";
+import { budgetStatusColor, formatPercent } from "./budgetPeriods";
 
 interface BudgetCategoryCardProps {
   name: string;
@@ -27,11 +27,7 @@ const AMOUNT_TEXT = "font-sans text-base font-semibold leading-[22px] tracking-[
 const TRACK = "h-2 overflow-hidden rounded-full bg-[#e6eeff]";
 const CARD = "rounded-2xl border border-[rgba(196,198,206,0.3)] bg-white p-[17px]";
 
-// status ok = hijau primary; warning & over = coral yang sama (keputusan B-3).
-function statusColor(status: BudgetStatus): string {
-  return status === "ok" ? "#006c50" : "#ed7658";
-}
-
+// Badge status memakai latar alpha 10% dari warna aksennya.
 function statusBadgeClass(status: BudgetStatus): string {
   return status === "ok" ? "bg-[rgba(0,108,80,0.1)]" : "bg-[rgba(237,118,88,0.1)]";
 }
@@ -57,7 +53,7 @@ export function BudgetCategoryCard({
   caption = "Alokasi baru",
   onPress,
 }: BudgetCategoryCardProps) {
-  const accent = statusColor(status);
+  const accent = budgetStatusColor(status);
   const iconColor = color ?? TYPE_THEME.expense.text;
 
   if (variant === "preview") {
