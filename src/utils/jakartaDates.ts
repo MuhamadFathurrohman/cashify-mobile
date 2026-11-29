@@ -117,6 +117,18 @@ export function formatJakartaTime(iso: string): string {
     return `${hours}:${minutes}`;
 }
 
+// ISO UTC dari backend -> "YYYY-MM-DD" menurut Asia/Jakarta. Dipakai bila yang
+// dibutuhkan hanya tanggal, mis. tanggal bergabung pada profil.
+export function jakartaDatePart(iso: string): string | null {
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return null;
+    const j = toJakarta(parsed);
+    const year = j.getUTCFullYear();
+    const month = String(j.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(j.getUTCDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
 // "2026-10-26" -> "26 Oktober 2026"; format tidak valid dikembalikan apa adanya
 export function formatDateLong(value: string): string {
     const parts = parseDate(value);
