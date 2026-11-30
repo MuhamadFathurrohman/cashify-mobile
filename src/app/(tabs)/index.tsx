@@ -9,6 +9,8 @@ import { HomeHeader } from "@/features/dashboard/HomeHeader";
 import { RecentTransactions } from "@/features/dashboard/RecentTransaction";
 import { groupCashflow } from "@/features/dashboard/cashflow";
 import { useDashboard } from "@/features/dashboard/useDashboard";
+import { useUnreadNotifications } from "@/features/notifications/useUnreadNotifications";
+import { NOTIFICATIONS_HREF } from "@/features/notifications/notificationRoute";
 import { useWhatsAppStatus } from "@/features/whatsapp/useWhatsApp";
 import { WhatsAppLinkBanner } from "@/features/whatsapp/WhatsAppLinkBanner";
 import { useUIStore } from "@/stores/ui.store";
@@ -38,6 +40,7 @@ export default function HomeScreen() {
   const tabBarSpace = useTabBarClearance();
   const fullName = useAuthStore((state) => state.user?.full_name);
   const whatsapp = useWhatsAppStatus();
+  const unreadNotifications = useUnreadNotifications();
   const bannerDismissed = useUIStore((state) => state.isWhatsAppBannerDismissed);
   const dismissBanner = useUIStore((state) => state.dismissWhatsAppBanner);
   const month = currentMonth();
@@ -79,6 +82,7 @@ export default function HomeScreen() {
 
   const goToAdd = () => router.push({ pathname: "/transaction/add" });
   const goToHistory = () => router.navigate("/(tabs)/history");
+  const goToNotifications = () => router.push(NOTIFICATIONS_HREF);
   const goToDetail = useCallback(
     (id: string) => {
       router.push({ pathname: "/transaction/[id]", params: { id } });
@@ -158,7 +162,10 @@ export default function HomeScreen() {
       }}
       onTouchEnd={handleTouchEnd}
     >
-      <HomeHeader />
+      <HomeHeader
+        hasUnread={unreadNotifications.data === true}
+        onNotificationPress={goToNotifications}
+      />
       {/* Banner di luar ScrollView agar tetap terlihat di posisi gulir mana pun */}
       {showRefreshError ? (
         <View className="px-5 pt-3">

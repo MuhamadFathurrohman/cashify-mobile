@@ -103,6 +103,7 @@ function RootLayoutNav() {
         <Stack.Screen name="budget" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="whatsapp-link" />
+        <Stack.Screen name="notifications" />
       </Stack.Protected>
 
       <Stack.Protected guard={status === "signedOut"} redirectTo={redirectTo}>

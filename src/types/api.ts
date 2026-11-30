@@ -390,3 +390,34 @@ export interface MonthlyReport {
     by_category: ReportCategory[];
     daily: ReportDaily[];
 }
+
+// ─── Notifications (source: cashify-be, notifications.schema.ts) ────────────
+// Sistem hanya membuat dua jenis ini; daftar tertutupnya dijaga Zod di backend.
+export type NotificationType = "budget_alert" | "daily_summary";
+// Sistem hanya pernah membuat `whatsapp`; dua nilai lain diterima kolom.
+export type NotificationChannel = "whatsapp" | "push" | "in_app";
+// `read` berarti sudah dilihat di aplikasi, bukan bukti dibaca di WhatsApp.
+export type NotificationStatus = "pending" | "sent" | "failed" | "read";
+
+// `payload` sengaja tidak pernah dikirim API, jadi item tidak memuat rujukan
+// ke transaksi atau anggaran tertentu (kontrak cashify-be notifications.types.ts).
+export interface AppNotification {
+    id: string;
+    type: NotificationType;
+    channel: NotificationChannel;
+    title: string;
+    body: string;
+    status: NotificationStatus;
+    /** ISO 8601 UTC; null bila langsung siap dikirim. */
+    scheduled_for: string | null;
+    /** ISO 8601 UTC; null selama belum terkirim. */
+    sent_at: string | null;
+    created_at: string;
+}
+
+// GET /notifications — parameter filter (cursor dan limit dikelola hook).
+export interface NotificationListParams {
+    status?: NotificationStatus;
+}
+
+export type NotificationListResponse = PaginatedResponse<AppNotification>;

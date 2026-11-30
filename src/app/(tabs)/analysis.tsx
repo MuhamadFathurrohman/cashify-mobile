@@ -6,6 +6,8 @@ import {
 } from "@/components/ui/SegmentedControl";
 import { BudgetSection } from "@/features/budgets/BudgetSection";
 import { useBudgetMonthSelection } from "@/features/budgets/useBudgetMonthSelection";
+import { useUnreadNotifications } from "@/features/notifications/useUnreadNotifications";
+import { NOTIFICATIONS_HREF } from "@/features/notifications/notificationRoute";
 import {
   PERIOD_MONTHS,
   ReportSection,
@@ -16,6 +18,7 @@ import {
   monthRangeLabel,
   toRecentMonthOptions,
 } from "@/utils/monthOptions";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,7 +36,22 @@ const TABS: readonly SegmentOption<AnalysisTab>[] = [
 // di features/ supaya file ini tidak menjadi tempat logika anggaran atau laporan.
 export default function AnalysisScreen() {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<AnalysisTab>("budget");
+  const router = useRouter();
+  // Notifikasi `budget_alert` membuka segmen Anggaran lewat ?tab=budget.
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const unreadNotifications = useUnreadNotifications();
+  // Permintaan dari luar (notifikasi `budget_alert`) menang atas pilihan terakhir;
+  // setelah pengguna memilih segmen sendiri, nilainya ikut ditulis ke parameter.
+  const requestedTab =
+    params.tab === "budget" || params.tab === "report" ? params.tab : null;
+  const [selectedTab, setSelectedTab] = useState<AnalysisTab>("budget");
+  const tab: AnalysisTab = requestedTab ?? selectedTab;
+
+  const handleTabChange = (next: AnalysisTab) => {
+    setSelectedTab(next);
+    if (requestedTab) router.setParams({ tab: next });
+  };
+
   const budgetMonth = useBudgetMonthSelection();
   // Pilihan bulan dan periode laporan berdiri sendiri dari bulan Anggaran.
   const [reportMonth, setReportMonth] = useState(currentMonth);
@@ -100,11 +118,14 @@ export default function AnalysisScreen() {
             </View>
           </View>
 
-          {/* Belum ada halaman notifikasi: tombol tampil tanpa aksi, sama seperti Beranda */}
-          <NotificationButton />
+          {/* Menandai belum dibaca dan membuka Notification Center */}
+          <NotificationButton
+            hasUnread={unreadNotifications.data === true}
+            onPress={() => router.push(NOTIFICATIONS_HREF)}
+          />
         </View>
 
-        <SegmentedControl options={TABS} value={tab} onChange={setTab} />
+        <SegmentedControl options={TABS} value={tab} onChange={handleTabChange} />
       </View>
 
       {tab === "budget" ? (
@@ -117,7 +138,7 @@ export default function AnalysisScreen() {
           onManageBudget={(budgetId) => {
             // Kartu realisasi hanya menautkan ke Anggaran pada bulan berjalan.
             // Bila anggaran belum ada, cukup pindah segmen agar dibuat di sana.
-            setTab("budget");
+            handleTabChange("budget");
             if (budgetId) budgetMonth.selectMonth(budgetId);
           }}
         />
