@@ -45,3 +45,6 @@ example
 # generated native folders
 /ios
 /android
+
+# local docs (not part of the repo)
+MOBILE_SYSTEM_DOCUMENTATION.md

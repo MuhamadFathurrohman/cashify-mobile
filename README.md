@@ -1,56 +1,36 @@
-# Welcome to your Expo app 👋
+# Cashify
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Cashify is a personal finance app for Android built with Expo and React Native. It helps users record spending and income, follow their cash flow, plan monthly budgets, and read simple financial reports.
 
-## Get started
+Transactions can be added manually in the app or sent to a WhatsApp bot, which records them automatically without opening the app.
 
-1. Install dependencies
+## What the app does
 
-   ```bash
-   npm install
-   ```
+- **Auth and onboarding** — email and password sign-up, login, and password recovery; guided onboarding with starting balance and WhatsApp bot linking; Google Sign-In is prepared but not enabled yet.
+- **Dashboard** — balance, monthly income and expense summary, interactive cash flow chart, and recent transactions.
+- **Transactions** — create spending or income entries with category, date, account, and notes; browse a date-grouped history with search, type, category, and date filters plus paginated loading; open a detail view, edit, or delete an entry.
+- **Budgets** — one monthly budget with per-category limits, warning thresholds, and progress against actual spending.
+- **Reports** — 1, 6, and 12 month views with daily and monthly trend charts, category breakdown, insights, savings ratio, and budget realization.
+- **Profile** — edit name, daily local reminder, WhatsApp link status, FAQ, and about screen.
 
-2. Start the app
+## Tech stack
 
-   ```bash
-   npx expo start
-   ```
+| Layer | Technology |
+|---|---|
+| Framework | Expo SDK 58, React Native 0.88, React 19 |
+| Language | TypeScript (strict) |
+| Routing | Expo Router |
+| Styling | NativeWind 4, Tailwind CSS |
+| Server state | TanStack Query |
+| Client state | Zustand |
+| Forms | React Hook Form, Zod |
+| Local storage | Expo Secure Store (tokens), AsyncStorage (preferences, onboarding progress) |
+| Animation and gestures | React Native Reanimated, React Native Gesture Handler |
+| Graphics | React Native SVG |
+| Lists | FlashList |
+| Notifications | Expo Notifications (local reminders only) |
+| UI feedback | Ionicons, sonner-native |
+| Backend access | Supabase JS, Google Sign-In |
+| Tooling | ESLint, TypeScript, Expo CLI, EAS |
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The app talks to a separately maintained Cashify backend over HTTP.
