@@ -4,11 +4,15 @@ import type {
     LinkWhatsAppResponse,
     ResendWhatsAppOtpRequest,
     ResendWhatsAppOtpResponse,
+    UpdateWhatsAppPreferencesRequest,
     VerifyWhatsAppRequest,
     VerifyWhatsAppResponse,
     WhatsAppStatusResponse,
 } from "@/types/api";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+// Satu kunci untuk status tautan; PATCH preferensi menulis ulang data yang sama.
+const WHATSAPP_STATUS_KEY = ["whatsapp", "status"] as const;
 
 // ─── API Functions ────────────────────────────────────────────────────────────
 
@@ -34,6 +38,13 @@ async function resendWhatsAppOtpApi(
     return apiClient.post<ResendWhatsAppOtpResponse>("/whatsapp/link/resend", undefined);
 }
 
+async function updateWhatsAppPreferencesApi(
+    payload: UpdateWhatsAppPreferencesRequest,
+): Promise<WhatsAppStatusResponse> {
+    // Backend mengembalikan status penuh, jadi cache bisa langsung ditimpa.
+    return apiClient.patch<WhatsAppStatusResponse>("/whatsapp/preferences", payload);
+}
+
 // ─── Hooks ───────────────────────────────────────────────────────────────────
 
 // Status tautan dari server; dipakai layar WhatsApp onboarding saat dibuka.
@@ -41,11 +52,55 @@ async function resendWhatsAppOtpApi(
 // retry 0 agar kegagalan jaringan tidak menahan layar; pemanggil jatuh ke form biasa.
 export function useWhatsAppStatus() {
     return useQuery<WhatsAppStatusResponse, Error>({
-        queryKey: ["whatsapp", "status"],
+        queryKey: WHATSAPP_STATUS_KEY,
         queryFn: getWhatsAppStatusApi,
         staleTime: 0,
         gcTime: 0,
         retry: 0,
+    });
+}
+
+// PATCH /whatsapp/preferences. Optimistis agar switch tidak terasa lambat,
+// lalu dikembalikan ke snapshot bila gagal (404 = akun belum verified).
+export function useUpdateWhatsAppPreferences() {
+    const queryClient = useQueryClient();
+
+    return useMutation<
+        WhatsAppStatusResponse,
+        Error,
+        UpdateWhatsAppPreferencesRequest,
+        { previous?: WhatsAppStatusResponse }
+    >({
+        mutationFn: updateWhatsAppPreferencesApi,
+        retry: 0,
+        onMutate: async (patch) => {
+            await queryClient.cancelQueries({ queryKey: WHATSAPP_STATUS_KEY });
+            const previous =
+                queryClient.getQueryData<WhatsAppStatusResponse>(WHATSAPP_STATUS_KEY);
+
+            if (previous) {
+                queryClient.setQueryData<WhatsAppStatusResponse>(
+                    WHATSAPP_STATUS_KEY,
+                    {
+                        ...previous,
+                        preferences: { ...previous.preferences, ...patch },
+                    },
+                );
+            }
+
+            return { previous };
+        },
+        onError: (_error, _patch, context) => {
+            if (context?.previous) {
+                queryClient.setQueryData(WHATSAPP_STATUS_KEY, context.previous);
+            }
+        },
+        onSuccess: (data) => {
+            queryClient.setQueryData(WHATSAPP_STATUS_KEY, data);
+        },
+        onSettled: () => {
+            void queryClient.invalidateQueries({ queryKey: WHATSAPP_STATUS_KEY });
+        },
     });
 }
 

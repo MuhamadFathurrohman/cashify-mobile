@@ -112,6 +112,9 @@ export interface WhatsAppPreferences {
     budget_alert_enabled: boolean;
 }
 
+// PATCH /whatsapp/preferences: minimal satu field harus dikirim.
+export type UpdateWhatsAppPreferencesRequest = Partial<WhatsAppPreferences>;
+
 // GET /whatsapp/status: sumber kebenaran status tautan, terpisah dari onboarding
 export interface WhatsAppStatusResponse {
     status: WhatsappStatus;

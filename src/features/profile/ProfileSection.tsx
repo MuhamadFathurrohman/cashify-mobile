@@ -4,7 +4,6 @@ import { useAuthStore } from "@/features/auth/authStore";
 import { useBudgets, useBudgetDetail } from "@/features/budgets/budgetQueries";
 import { pickDefaultMonth, toMonthOptions } from "@/features/budgets/budgetPeriods";
 import { formatMemberSince } from "@/features/profile/memberSince";
-import { useNotificationReminder } from "@/features/profile/useNotificationReminder";
 import { useMonthlyReport } from "@/features/reports/reportQueries";
 import {
     formatReportPercent,
@@ -16,34 +15,25 @@ import { useWhatsAppStatus } from "@/features/whatsapp/useWhatsApp";
 import { WhatsAppConnectedSheet } from "@/features/whatsapp/WhatsAppConnectedSheet";
 import { WhatsAppLinkBanner } from "@/features/whatsapp/WhatsAppLinkBanner";
 import { currentMonth } from "@/utils/jakartaDates";
-import {
-    DEFAULT_NOTIFICATION_PREFERENCES,
-    loadNotificationPreferences,
-    saveNotificationPreferences,
-    type NotificationPreferences,
-} from "@/lib/storage/notificationPreferences";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { router, type Href } from "expo-router";
+import { useMemo, useState } from "react";
 import {
     ActivityIndicator,
     Image,
     Pressable,
     ScrollView,
-    Switch,
     Text,
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 const LOGO_ICON = require("@/assets/images/logo-icon-cashify.png");
 
-const JAM_OPTIONS = [
-    { value: "8" as const, label: "08.00" },
-    { value: "12" as const, label: "12.00" },
-    { value: "19" as const, label: "19.00" },
-];
+// Rute ini di-cast karena generator typed routes pada lingkungan ini (Windows,
+// SDK 58.0.21) belum tentu menuliskan rute baru ke router.d.ts. Runtime memakai
+// path yang sama; hapus cast bila generator sudah benar.
+const NOTIFICATION_SETTINGS_HREF = "/profile/notifications" as Href;
 
 interface MenuRowProps {
     icon: React.ComponentProps<typeof Ionicons>["name"];
@@ -109,38 +99,23 @@ export function ProfileSection() {
     const report = useMonthlyReport(currentMonth());
     const whatsapp = useWhatsAppStatus();
 
-    const [preferences, setPreferences] = useState<NotificationPreferences>(
-        DEFAULT_NOTIFICATION_PREFERENCES,
-    );
-    const [preferencesLoaded, setPreferencesLoaded] = useState(false);
     const [connectedSheetOpen, setConnectedSheetOpen] = useState(false);
-
-    useEffect(() => {
-        let cancelled = false;
-        void loadNotificationPreferences().then((value) => {
-            if (cancelled) return;
-            setPreferences(value);
-            setPreferencesLoaded(true);
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    useNotificationReminder(preferences, preferencesLoaded);
-
-    const updatePreferences = (next: NotificationPreferences) => {
-        setPreferences(next);
-        void saveNotificationPreferences(next);
-    };
-
-    const toggleNotifications = () => {
-        if (!preferencesLoaded) return;
-        updatePreferences({ ...preferences, enabled: !preferences.enabled });
-    };
 
     const ratio = report.data ? savingsRatio(report.data) : null;
     const memberSince = formatMemberSince(user?.created_at ?? null);
+
+    // Ringkasan status untuk baris menu; switch-nya sendiri ada di layar terpisah.
+    const notificationSubtitle = (() => {
+        if (whatsapp.isPending) return "Memuat pengaturan notifikasi";
+        if (whatsapp.data?.status !== "verified") return "Butuh WhatsApp terhubung";
+        const preferences = whatsapp.data.preferences;
+        if (preferences.daily_summary_enabled && preferences.budget_alert_enabled) {
+            return "Ringkasan harian & peringatan aktif";
+        }
+        if (preferences.daily_summary_enabled) return "Ringkasan harian aktif";
+        if (preferences.budget_alert_enabled) return "Peringatan anggaran aktif";
+        return "Tidak ada notifikasi aktif";
+    })();
 
     return (
         <View className="flex-1 bg-[#f8f9ff]">
@@ -268,52 +243,14 @@ export function ProfileSection() {
                                 onPress={() => router.push("/profile/edit")}
                             />
                             <View className="border-t border-[rgba(196,198,206,0.2)]">
-                                <Pressable
-                                    onPress={toggleNotifications}
-                                    disabled={!preferencesLoaded}
-                                    android_ripple={{ color: "rgba(0,0,0,0.04)" }}
-                                    className="flex-row items-center justify-between px-4 py-[14px]"
-                                    accessibilityRole="switch"
-                                    accessibilityState={{ checked: preferences.enabled }}
-                                    accessibilityLabel="Pengingat harian mencatat transaksi"
-                                >
-                                    <View className="flex-row items-center gap-3 flex-1">
-                                        <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-[#eff4ff]">
-                                            <Ionicons name="notifications-outline" size={19} color="#001d37" />
-                                        </View>
-                                        <View className="flex-1">
-                                            <Text className="font-sans text-base font-semibold leading-[22px] text-[#121c2a]">
-                                                Pengaturan Notifikasi
-                                            </Text>
-                                            <Text className="font-sans mt-[2px] text-xs leading-4 text-[#43474d]">
-                                                Pengingat harian mencatat transaksi
-                                            </Text>
-                                        </View>
-                                    </View>
-                                    <View pointerEvents="none">
-                                        <Switch
-                                            value={preferences.enabled}
-                                            disabled={!preferencesLoaded}
-                                            trackColor={{ false: "#c4c6ce", true: "#006c50" }}
-                                            thumbColor="#ffffff"
-                                            accessible={false}
-                                        />
-                                    </View>
-                                </Pressable>
-                                {preferences.enabled ? (
-                                    <View className="px-4 pb-4">
-                                        <SegmentedControl
-                                            options={JAM_OPTIONS}
-                                            value={String(preferences.jam) as "8" | "12" | "19"}
-                                            onChange={(value) =>
-                                                updatePreferences({
-                                                    ...preferences,
-                                                    jam: Number(value) as 8 | 12 | 19,
-                                                })
-                                            }
-                                        />
-                                    </View>
-                                ) : null}
+                                <MenuRow
+                                    icon="notifications-outline"
+                                    title="Pengaturan Notifikasi"
+                                    subtitle={notificationSubtitle}
+                                    onPress={() =>
+                                        router.push(NOTIFICATION_SETTINGS_HREF)
+                                    }
+                                />
                             </View>
                             {whatsapp.data?.status === "verified" ? (
                                 <View className="border-t border-[rgba(196,198,206,0.2)]">

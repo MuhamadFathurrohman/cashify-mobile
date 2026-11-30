@@ -5,8 +5,7 @@ import { useSessionGuard } from "@/hooks/useSessionGuard";
 import { APP_FONTS } from "@/lib/fonts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { router, Stack } from "expo-router";
-import * as Notifications from "expo-notifications";
+import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -20,17 +19,6 @@ SplashScreen.preventAutoHideAsync();
 // (assets/images/splash-cashify.png), jadi peralihan ke layar pertama tidak
 // terasa sebagai lompatan. Fade hanya berefek penuh di iOS.
 SplashScreen.setOptions({ duration: 300, fade: true });
-
-// Notifikasi lokal tetap tampil bila aplikasi sedang dibuka. Tidak ada push
-// dari backend, jadi tidak ada token yang dikirim ke server.
-Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: false,
-        shouldSetBadge: false,
-    }),
-});
 
 startLinkCapture();
 
@@ -47,31 +35,10 @@ const queryClient = new QueryClient({
   },
 });
 
-function useNotificationObserver() {
-  useEffect(() => {
-    const redirect = (url: unknown) => {
-      if (typeof url === "string" && url.startsWith("/")) {
-        router.push(url as Parameters<typeof router.push>[0]);
-        void Notifications.clearLastNotificationResponseAsync();
-      }
-    };
-
-    void Notifications.getLastNotificationResponseAsync().then((response) => {
-      redirect(response?.notification.request.content.data?.url);
-    });
-
-    const subscription = Notifications.addNotificationResponseReceivedListener(
-      (response) => redirect(response.notification.request.content.data?.url),
-    );
-    return () => subscription.remove();
-  }, []);
-}
-
 function RootLayoutNav() {
   const { isReady, redirectTo } = useSessionGuard();
   const status = useAuthStore((state) => state.status);
   const [fontsLoaded, fontError] = useFonts(APP_FONTS);
-  useNotificationObserver();
 
   // Gagal memuat font tidak boleh memblokir aplikasi: lanjut dengan font sistem
   const appReady = isReady && (fontsLoaded || !!fontError);
