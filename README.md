@@ -11,7 +11,8 @@ Transactions can be added manually in the app or sent to a WhatsApp bot, which r
 - **Transactions** — create spending or income entries with category, date, account, and notes; browse a date-grouped history with search, type, category, and date filters plus paginated loading; open a detail view, edit, or delete an entry.
 - **Budgets** — one monthly budget with per-category limits, warning thresholds, and progress against actual spending.
 - **Reports** — 1, 6, and 12 month views with daily and monthly trend charts, category breakdown, insights, savings ratio, and budget realization.
-- **Profile** — edit name, daily local reminder, WhatsApp link status, FAQ, and about screen.
+- **Notifications** — an in-app notification center with read state, unread filter, and pagination for daily summaries and budget alerts delivered through WhatsApp.
+- **Profile** — edit name, WhatsApp link status, notification preferences, FAQ, and about screen.
 
 ## Tech stack
 
@@ -24,11 +25,11 @@ Transactions can be added manually in the app or sent to a WhatsApp bot, which r
 | Server state | TanStack Query |
 | Client state | Zustand |
 | Forms | React Hook Form, Zod |
-| Local storage | Expo Secure Store (tokens), AsyncStorage (preferences, onboarding progress) |
+| Local storage | Expo Secure Store (tokens, onboarding progress) |
 | Animation and gestures | React Native Reanimated, React Native Gesture Handler |
 | Graphics | React Native SVG |
 | Lists | FlashList |
-| Notifications | Expo Notifications (local reminders only) |
+| Notifications | In-app notification center over HTTP; WhatsApp delivery handled by the backend |
 | UI feedback | Ionicons, sonner-native |
 | Backend access | Supabase JS, Google Sign-In |
 | Tooling | ESLint, TypeScript, Expo CLI, EAS |
