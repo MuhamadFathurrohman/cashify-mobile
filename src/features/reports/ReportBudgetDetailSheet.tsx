@@ -6,12 +6,11 @@ import {
   BUDGET_STATUS_LABEL,
   type BudgetSummary,
 } from "@/features/reports/reportBudget";
+import { useBottomSheetDismiss } from "@/hooks/useBottomSheetDismiss";
 import { formatBalance, formatPlainRupiah } from "@/utils/money";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { useCallback, useEffect, useState } from "react";
 import {
   Animated,
-  Easing,
   Modal,
   Pressable,
   ScrollView,
@@ -38,13 +37,19 @@ interface ReportBudgetDetailSheetProps {
   visuals: Map<string, CategoryVisual>;
 }
 
-const OPEN_DURATION = 260;
-const CLOSE_DURATION = 200;
 const MAX_RATIO = 0.85;
+// Area geser handle; sama dengan sheet lain supaya gestur terasa konsisten.
+const HANDLE_HEIGHT = 32;
 
-interface SheetBodyProps extends ReportBudgetDetailSheetProps {
+interface SheetBodyProps {
+  summary: BudgetSummary;
+  label: string;
+  isWindow: boolean;
+  monthsInWindow: number;
+  visuals: Map<string, CategoryVisual>;
   sheetHeight: number;
   requestClose: () => void;
+  panHandlers: ReturnType<typeof useBottomSheetDismiss>["panHandlers"];
 }
 
 function SummaryRow({
@@ -78,6 +83,7 @@ function SheetBody({
   visuals,
   sheetHeight,
   requestClose,
+  panHandlers,
 }: SheetBodyProps) {
   const insets = useSafeAreaInsets();
   const accent = budgetStatusColor(summary.status);
@@ -92,7 +98,12 @@ function SheetBody({
         paddingBottom: Math.max(insets.bottom, 16),
       }}
     >
-      <View className="items-center justify-center" style={{ height: 24 }}>
+      {/* Handle bisa digeser turun untuk menutup sheet. */}
+      <View
+        {...panHandlers}
+        className="items-center justify-center"
+        style={{ height: HANDLE_HEIGHT }}
+      >
         <View className="h-1 w-10 rounded-full bg-[rgba(196,198,206,0.8)]" />
       </View>
 
@@ -196,41 +207,14 @@ export function ReportBudgetDetailSheet({
   monthsInWindow,
   visuals,
 }: ReportBudgetDetailSheetProps) {
-  const [progress] = useState(() => new Animated.Value(1));
   const { height: windowHeight } = useWindowDimensions();
   const sheetHeight = Math.min(
     Math.round(windowHeight * MAX_RATIO),
     230 + summary.categories.length * 78 + 24,
   );
 
-  const translateY = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, sheetHeight],
-  });
-  const backdropOpacity = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0],
-  });
-
-  useEffect(() => {
-    if (!visible) return;
-    progress.setValue(1);
-    Animated.timing(progress, {
-      toValue: 0,
-      duration: OPEN_DURATION,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [visible, progress]);
-
-  const requestClose = useCallback(() => {
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: CLOSE_DURATION,
-      easing: Easing.in(Easing.cubic),
-      useNativeDriver: true,
-    }).start(() => onClose());
-  }, [progress, onClose]);
+  const { translateY, backdropOpacity, panHandlers, requestClose } =
+    useBottomSheetDismiss({ visible, sheetHeight, onClose });
 
   return (
     <Modal
@@ -264,7 +248,6 @@ export function ReportBudgetDetailSheet({
                 }}
               >
                 <SheetBody
-                  visible
                   summary={summary}
                   label={label}
                   isWindow={isWindow}
@@ -272,7 +255,7 @@ export function ReportBudgetDetailSheet({
                   visuals={visuals}
                   sheetHeight={sheetHeight}
                   requestClose={requestClose}
-                  onClose={onClose}
+                  panHandlers={panHandlers}
                 />
               </Animated.View>
             </>

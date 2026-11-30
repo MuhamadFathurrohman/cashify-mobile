@@ -1,8 +1,8 @@
 import { Animated, Easing, PanResponder } from "react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const OPEN_DURATION = 260;
-const CLOSE_DURATION = 200;
+const DEFAULT_OPEN_DURATION = 260;
+const DEFAULT_CLOSE_DURATION = 200;
 const CLOSE_THRESHOLD = 0.5;
 const CLOSE_VELOCITY = 0.5;
 
@@ -11,6 +11,9 @@ interface Options {
     // Tinggi sheet dalam dp; dipakai untuk memetakan posisi dan ambang geser.
     sheetHeight: number;
     onClose: () => void;
+    // Sheet yang sudah punya timing sendiri (filter sheet) dapat mempertahankannya.
+    openDuration?: number;
+    closeDuration?: number;
 }
 
 function clampProgress(value: number) {
@@ -20,7 +23,13 @@ function clampProgress(value: number) {
 // Satu nilai `progress` menggerakkan sheet sekaligus memudar backdrop.
 // 1 = di luar layar, 0 = terbuka penuh. Pola ini dipakai ulang dari
 // TransactionFilterSheet supaya perilaku handle konsisten antar sheet.
-export function useBottomSheetDismiss({ visible, sheetHeight, onClose }: Options) {
+export function useBottomSheetDismiss({
+    visible,
+    sheetHeight,
+    onClose,
+    openDuration = DEFAULT_OPEN_DURATION,
+    closeDuration = DEFAULT_CLOSE_DURATION,
+}: Options) {
     const [progress] = useState(() => new Animated.Value(1));
 
     const translateY = progress.interpolate({
@@ -37,20 +46,20 @@ export function useBottomSheetDismiss({ visible, sheetHeight, onClose }: Options
         progress.setValue(1);
         Animated.timing(progress, {
             toValue: 0,
-            duration: OPEN_DURATION,
+            duration: openDuration,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: true,
         }).start();
-    }, [visible, progress]);
+    }, [visible, progress, openDuration]);
 
     const requestClose = useCallback(() => {
         Animated.timing(progress, {
             toValue: 1,
-            duration: CLOSE_DURATION,
+            duration: closeDuration,
             easing: Easing.in(Easing.cubic),
             useNativeDriver: true,
         }).start(() => onClose());
-    }, [progress, onClose]);
+    }, [progress, onClose, closeDuration]);
 
     const snapBack = useCallback(() => {
         Animated.spring(progress, {
