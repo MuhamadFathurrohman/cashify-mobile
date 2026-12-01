@@ -13,6 +13,7 @@ import { useUnreadNotifications } from "@/features/notifications/useUnreadNotifi
 import { NOTIFICATIONS_HREF } from "@/features/notifications/notificationRoute";
 import { useWhatsAppStatus } from "@/features/whatsapp/useWhatsApp";
 import { WhatsAppLinkBanner } from "@/features/whatsapp/WhatsAppLinkBanner";
+import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
 import { useUIStore } from "@/stores/ui.store";
 import { ApiRequestError } from "@/lib/api/client";
 import {
@@ -38,6 +39,7 @@ const TAP_SLOP = 10; // perpindahan jari di bawah nilai ini dianggap tap, bukan 
 export default function HomeScreen() {
   const router = useRouter();
   const tabBarSpace = useTabBarClearance();
+  useRefreshOnFocus();
   const fullName = useAuthStore((state) => state.user?.full_name);
   const whatsapp = useWhatsAppStatus();
   const unreadNotifications = useUnreadNotifications();

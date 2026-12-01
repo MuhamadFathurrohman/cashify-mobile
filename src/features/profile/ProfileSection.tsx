@@ -14,6 +14,7 @@ import { useLogout } from "@/features/auth/useAuth";
 import { useWhatsAppStatus } from "@/features/whatsapp/useWhatsApp";
 import { WhatsAppConnectedSheet } from "@/features/whatsapp/WhatsAppConnectedSheet";
 import { WhatsAppLinkBanner } from "@/features/whatsapp/WhatsAppLinkBanner";
+import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
 import { currentMonth } from "@/utils/jakartaDates";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { router, type Href } from "expo-router";
@@ -86,6 +87,7 @@ function SectionLabel({ children }: { children: string }) {
 export function ProfileSection() {
     const tabBarSpace = useTabBarClearance();
     const insets = useSafeAreaInsets();
+    useRefreshOnFocus();
     const user = useAuthStore((s) => s.user);
     const { mutate: logout, isPending: isLoggingOut } = useLogout();
 

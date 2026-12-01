@@ -13,6 +13,7 @@ import {
   ReportSection,
   type ReportPeriod,
 } from "@/features/reports/ReportSection";
+import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
 import { currentMonth, formatMonthLabel } from "@/utils/jakartaDates";
 import {
   monthRangeLabel,
@@ -37,6 +38,7 @@ const TABS: readonly SegmentOption<AnalysisTab>[] = [
 export default function AnalysisScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  useRefreshOnFocus();
   // Notifikasi `budget_alert` membuka segmen Anggaran lewat ?tab=budget.
   const params = useLocalSearchParams<{ tab?: string }>();
   const unreadNotifications = useUnreadNotifications();

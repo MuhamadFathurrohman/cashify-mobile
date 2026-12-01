@@ -20,6 +20,11 @@ export const transactionKeys = {
     details: () => ["transactions", "detail"] as const,
 
     detail: (id: string) => ["transactions", "detail", id] as const,
+
+    // Ringkasan mengikuti filter daftar, tetapi tidak mengikuti tab jenis.
+    // Berada di bawah `all` supaya invalidasi transaksi ikut menyegarkannya.
+    summary: (params: Omit<TransactionListParams, "type">) =>
+        ["transactions", "summary", params] as const,
 };
 
 export const categoryKeys = {

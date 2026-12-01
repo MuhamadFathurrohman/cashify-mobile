@@ -21,6 +21,7 @@ import {
   useTransactionSummary,
 } from "@/features/transactions/history/useTransactionSummary";
 import { transactionKeys } from "@/features/transactions/transactionKeys";
+import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
 import { ApiRequestError } from "@/lib/api/client";
 import type {
   TransactionListParams,
@@ -53,6 +54,7 @@ export default function HistoryScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const tabBarSpace = useTabBarClearance();
+  useRefreshOnFocus();
 
   const [filters, setFilters] = useState<ActiveFilters>({});
   const [type, setType] = useState<TransactionType | undefined>(undefined);

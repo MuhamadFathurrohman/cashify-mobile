@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api/client";
 import type { TransactionListParams, TransactionListResponse, TransactionType } from "@/types/api";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { transactionKeys } from "../transactionKeys";
 
 // Limit besar untuk meminimalkan jumlah request saat menelusuri semua halaman
 const SUMMARY_LIMIT = 100;
@@ -51,40 +52,26 @@ function sumPages(pages: TransactionListResponse[]): TransactionSummary {
 // menelusuri seluruh halaman GET /transactions menggunakan limit=100.
 //
 // Status loading dan error independen dari useTransactions: kegagalan ringkasan
-// tidak memengaruhi daftar, begitu pula sebaliknya.
-//
-// Stale request protection: setiap kali params berubah, requestIdRef di-increment.
-// Loop yang sedang berjalan membandingkan ID-nya dengan ref sebelum melanjutkan;
-// jika berbeda, loop berhenti dan hasilnya dibuang.
+// tidak memengaruhi daftar, begitu pula sebaliknya. Query berada di bawah
+// transactionKeys.all sehingga invalidasi transaksi ikut menandainya stale.
 export function useTransactionSummary(params: SummaryParams) {
-    const [summary, setSummary] = useState<TransactionSummary | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
-    const [isError, setIsError] = useState(false);
+    const query = useQuery({
+        queryKey: transactionKeys.summary(params),
+        queryFn: async ({ signal }) => {
+            const pages: TransactionListResponse[] = [];
+            let cursor: string | undefined = undefined;
 
-    // Stale request guard: di-increment setiap kali params berubah
-    const requestIdRef = useRef(0);
-
-    // Params diubah ke string agar bisa jadi dependency useEffect dengan aman
-    const paramsKey = JSON.stringify(params);
-
-    const run = useCallback(async (currentParams: SummaryParams, myId: number) => {
-        setIsLoading(true);
-        setIsError(false);
-        setSummary(null);
-
-        const pages: TransactionListResponse[] = [];
-        let cursor: string | undefined = undefined;
-
-        try {
-            // eslint-disable-next-line no-constant-condition
             while (true) {
-                // Berhenti jika filter sudah berubah sebelum loop selesai
-                if (requestIdRef.current !== myId) return;
+                // Query dibatalkan saat filter berubah; hentikan traversal halaman.
+                if (signal.aborted) {
+                    throw new Error("Ringkasan transaksi dibatalkan.");
+                }
 
-                const page = await fetchPage(currentParams, cursor);
+                const page = await fetchPage(params, cursor);
 
-                // Periksa lagi setelah await — filter bisa berubah saat request berjalan
-                if (requestIdRef.current !== myId) return;
+                if (signal.aborted) {
+                    throw new Error("Ringkasan transaksi dibatalkan.");
+                }
 
                 pages.push(page);
 
@@ -92,32 +79,21 @@ export function useTransactionSummary(params: SummaryParams) {
                 cursor = page.next_cursor;
             }
 
-            setSummary(sumPages(pages));
-        } catch {
-            if (requestIdRef.current !== myId) return;
-            setIsError(true);
-        } finally {
-            if (requestIdRef.current === myId) {
-                setIsLoading(false);
-            }
-        }
-    }, []);
+            return sumPages(pages);
+        },
+        // Ringkasan tidak menampilkan total parsial; satu percobaan cukup agar
+        // pesan gagal tidak tertunda lama.
+        retry: 0,
+    });
 
-    useEffect(() => {
-        requestIdRef.current += 1;
-        const myId = requestIdRef.current;
-
-        void run(params, myId);
-        // paramsKey dipakai sebagai proxy params agar effect re-run saat params berubah
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [paramsKey, run]);
-
-    const retry = useCallback(() => {
-        requestIdRef.current += 1;
-        const myId = requestIdRef.current;
-        void run(params, myId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [paramsKey, run]);
-
-    return { summary, isLoading, isError, retry };
+    return {
+        summary: query.data ?? null,
+        // Tetap tampilkan skeleton saat percobaan ulang dari kondisi error,
+        // tetapi jangan mengosongkan kartu saat refetch dengan data lama.
+        isLoading: query.isPending || (query.isFetching && !query.data),
+        isError: query.isError,
+        retry: () => {
+            void query.refetch();
+        },
+    };
 }
