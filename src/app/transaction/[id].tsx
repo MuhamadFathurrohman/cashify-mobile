@@ -12,7 +12,6 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -185,25 +184,19 @@ export default function TransactionDetailScreen() {
 
             <Pressable
               onPress={() => setConfirmVisible(true)}
-              disabled={remove.isPending}
+              disabled={confirmVisible || remove.isPending}
               accessibilityRole="button"
               accessibilityLabel="Hapus transaksi"
-              accessibilityState={{ disabled: remove.isPending }}
-              className={`h-[54px] flex-1 ${
-                remove.isPending ? "opacity-80" : "active:opacity-90"
-              }`}
+              accessibilityState={{
+                disabled: confirmVisible || remove.isPending,
+              }}
+              className="h-[54px] flex-1 active:opacity-90"
             >
               <View className="h-[54px] flex-row items-center justify-center gap-2 rounded-2xl border border-[#ba1a1a] bg-white">
-                {remove.isPending ? (
-                  <ActivityIndicator color="#ba1a1a" />
-                ) : (
-                  <>
-                    <Ionicons name="trash-outline" size={18} color="#ba1a1a" />
-                    <Text className="font-sans text-base font-semibold leading-[22px] text-[#ba1a1a]">
-                      Hapus
-                    </Text>
-                  </>
-                )}
+                <Ionicons name="trash-outline" size={18} color="#ba1a1a" />
+                <Text className="font-sans text-base font-semibold leading-[22px] text-[#ba1a1a]">
+                  Hapus
+                </Text>
               </View>
             </Pressable>
           </View>
