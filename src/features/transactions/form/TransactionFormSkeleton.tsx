@@ -10,8 +10,8 @@ const CARD =
 
 // Kerangka form Tambah Transaksi selama dompet dimuat (menggantikan spinner).
 // Tinggi tiap bagian dibuat sama dengan form asli supaya tidak melompat saat data tiba:
-// toggle 50, kartu nominal 84 + padding, kategori 22 + 12 + 2 baris ubin, kartu tanggal
-// dan dompet, kartu catatan, serta panel tombol simpan (tombol 52).
+// toggle 50, kartu nominal 84 + padding, kategori 22 + 12 + 2 baris ubin, kartu tanggal,
+// waktu, dan dompet, kartu catatan, serta panel tombol simpan (tombol 52).
 // Teks statis (label) sengaja tidak ditampilkan: kerangka hanya berisi balok.
 export function TransactionFormSkeleton() {
   const insets = useSafeAreaInsets();
@@ -43,13 +43,21 @@ export function TransactionFormSkeleton() {
             </View>
           </View>
 
-          {/* Tanggal dan dompet */}
+          {/* Tanggal, waktu, dan dompet */}
           <View className={`${CARD} gap-3`}>
             <View className="flex-row items-center gap-3 border-b border-[rgba(196,198,206,0.2)] pb-[13px]">
               <SkeletonBlock className="h-10 w-10 rounded-2xl" />
               <View className="flex-1">
                 <SkeletonBlock className="my-0.5 h-3 w-16 rounded-md" />
                 <SkeletonBlock className="my-1 h-3 w-40 rounded-md" />
+              </View>
+              <SkeletonBlock className="h-5 w-5 rounded-md" />
+            </View>
+            <View className="flex-row items-center gap-3 border-b border-[rgba(196,198,206,0.2)] pb-[13px]">
+              <SkeletonBlock className="h-10 w-10 rounded-2xl" />
+              <View className="flex-1">
+                <SkeletonBlock className="my-0.5 h-3 w-20 rounded-md" />
+                <SkeletonBlock className="my-1 h-3 w-16 rounded-md" />
               </View>
               <SkeletonBlock className="h-5 w-5 rounded-md" />
             </View>

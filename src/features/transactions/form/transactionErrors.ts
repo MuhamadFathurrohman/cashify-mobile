@@ -1,11 +1,5 @@
 import { ApiRequestError } from "@/lib/api/client";
-
-export type TransactionFormField =
-    | "amount"
-    | "categoryId"
-    | "accountId"
-    | "date"
-    | "description";
+import type { TransactionFormField } from "./TransactionFormErrors";
 
 export interface TransactionErrorInfo {
     message: string;
@@ -21,6 +15,7 @@ const FIELD_MAP: Record<string, TransactionFormField> = {
     category_id: "categoryId",
     account_id: "accountId",
     date: "date",
+    time: "time",
     description: "description",
 };
 
@@ -36,6 +31,21 @@ export function resolveTransactionError(error: unknown): TransactionErrorInfo {
 
     switch (error.code) {
         case "VALIDATION_ERROR": {
+            // Backend memakai pesan "di masa depan" untuk issue ini. Samakan
+            // dengan pesan validasi klien agar hasilnya konsisten.
+            if (
+                error.details?.some(
+                    (item) =>
+                        item.field === "time" &&
+                        item.issue === "must_not_be_in_future"
+                )
+            ) {
+                return {
+                    message: "Waktu tidak boleh melebihi waktu sekarang",
+                    field: "time",
+                };
+            }
+
             const detail = error.details?.find(
                 (item) => item.field !== undefined && item.field in FIELD_MAP
             );

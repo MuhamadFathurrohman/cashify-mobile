@@ -7,6 +7,7 @@ import { parseRawAmount } from "@/utils/currency";
 import {
     currentDay,
     currentMonth,
+    formatJakartaTime,
     parseDate,
 } from "@/utils/jakartaDates";
 
@@ -23,11 +24,10 @@ export function validateAmount(formatted: string): string | null {
     return null;
 }
 
-// ── Tanggal ─────────────────────────────────────────────────────────────
-// Semua tanggal berupa string "YYYY-MM-DD" (kalender, tanpa jam dan tanpa zona).
-// "Hari ini" mengikuti Jakarta lewat jakartaDates, bukan zona perangkat.
-// ❓ Zona yang dipakai backend untuk aturan "tidak boleh di masa depan" belum
-// terdokumentasi; bila ternyata UTC, tanggal hari ini WIB sebelum pukul 07.00 bisa ditolak.
+// ── Tanggal & waktu ─────────────────────────────────────────────────────
+// Tanggal berupa string "YYYY-MM-DD" (kalender), waktu berupa "HH:mm".
+// Backend memakai Asia/Jakarta untuk aturan "tidak boleh di masa depan", jadi
+// helper Jakarta di jakartaDates dipakai agar hasilnya tidak bergantung zona perangkat.
 
 function pad(value: number, length = 2): string {
     return String(value).padStart(length, "0");
@@ -55,11 +55,37 @@ export function validateTransactionDate(
 ): string | null {
     if (!parseDate(value)) return "Pilih tanggal yang valid";
     // Format ISO yang seragam membuat perbandingan string setara perbandingan tanggal
-    if (value > todayDate(now)) return "Tanggal tidak boleh di masa depan";
+    if (value > todayDate(now)) return "Tanggal tidak boleh melewati hari ini";
     if (value < earliestAllowedDate(now)) {
         return "Tanggal paling lama satu tahun ke belakang";
     }
     return null;
+}
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function validateTransactionTime(value: string): string | null {
+    return TIME_PATTERN.test(value) ? null : "Format waktu harus HH:mm";
+}
+
+// Tanggal lampau selalu boleh; tanggal masa depan sudah ditolak oleh
+// validateTransactionDate. Pemeriksaan di sini hanya untuk kombinasi tanggal
+// hari ini + waktu setelah waktu sekarang WIB.
+export function validateTransactionDateTime(
+    date: string,
+    time: string,
+    now: Date = new Date()
+): string | null {
+    if (validateTransactionTime(time)) return null;
+    if (date !== todayDate(now)) return null;
+
+    const currentTime = formatJakartaTime(now.toISOString());
+    if (!currentTime) return null;
+
+    // Keduanya "HH:mm" berpadding nol, jadi perbandingan string setara jam.
+    return time > currentTime
+        ? "Waktu tidak boleh melebihi waktu sekarang"
+        : null;
 }
 
 // ── Permintaan ──────────────────────────────────────────────────────────
@@ -70,6 +96,7 @@ export interface TransactionFormInput {
     categoryId: string;
     accountId: string;
     date: string;
+    time: string; // "HH:mm" WIB
     description: string;
 }
 
@@ -84,6 +111,9 @@ export function buildCreateRequest(
         category_id: input.categoryId,
         account_id: input.accountId,
         date: input.date,
+        // 00:00 adalah default backend; tidak perlu dikirim agar permintaan
+        // tetap sama dengan perilaku sebelum pemilih waktu ada.
+        ...(input.time && input.time !== "00:00" ? { time: input.time } : {}),
         ...(description ? { description } : {}),
     };
 }
@@ -110,7 +140,18 @@ export function buildUpdateRequest(
     if (current.accountId !== initial.accountId) {
         patch.account_id = current.accountId;
     }
-    if (current.date !== initial.date) patch.date = current.date;
+
+    // Backend mengubah `date` tanpa `time` sebagai date-only dan mengembalikan
+    // waktu ke 00:00 WIB. Karena itu waktu lama harus ikut dikirim saat tanggal
+    // berubah, termasuk transaksi WhatsApp yang punya waktu selain 00:00.
+    // Presisi yang bisa dipertahankan hanya menit; detik WhatsApp menjadi 00
+    // karena body PATCH hanya menerima "HH:mm".
+    if (current.date !== initial.date) {
+        patch.date = current.date;
+        patch.time = current.time;
+    } else if (current.time !== initial.time) {
+        patch.time = current.time;
+    }
 
     // description null mengosongkan catatan; string kosong berarti "kosongkan juga"
     const description = current.description.trim();

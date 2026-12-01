@@ -245,6 +245,8 @@ export interface CreateTransactionRequest {
     category_id: string;
     account_id: string;
     date: string;
+    // "HH:mm" WIB. Bila tidak dikirim, backend memakai 00:00 WIB.
+    time?: string;
     description?: string | null;
 }
 
@@ -259,6 +261,9 @@ export interface UpdateTransactionRequest {
     category_id?: string;
     account_id?: string;
     date?: string;
+    // "HH:mm" WIB. Saat `date` berubah, `time` wajib ikut dikirim agar backend
+    // tidak mengembalikan waktu transaksi ke 00:00 WIB.
+    time?: string;
     description?: string | null;
 }
 

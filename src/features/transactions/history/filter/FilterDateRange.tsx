@@ -1,4 +1,4 @@
-import { DatePickerModal } from "@/components/ui/DatePickerModal";
+import { DateTimePickerModal } from "@/components/ui/DateTimePickerModal";
 import { FilterSection } from "@/features/transactions/history/filter/FilterFields";
 import { todayDate } from "@/features/transactions/transactionRules";
 import { formatDateShort } from "@/utils/jakartaDates";
@@ -72,7 +72,7 @@ export function FilterDateRange({
         ) : null}
       </Pressable>
 
-      <DatePickerModal
+      <DateTimePickerModal
         visible={pickerOpen}
         mode="range"
         startDate={start}

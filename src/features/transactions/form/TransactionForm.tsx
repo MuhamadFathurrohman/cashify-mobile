@@ -1,4 +1,4 @@
-import { DatePickerModal } from "@/components/ui/DatePickerModal";
+import { DateTimePickerModal } from "@/components/ui/DateTimePickerModal";
 import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
 import {
   SegmentedControl,
@@ -136,7 +136,8 @@ export function TransactionForm({
   const [type, setType] = useState<TransactionType>(
     initial ? initial.type : "expense",
   );
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [timePickerOpen, setTimePickerOpen] = useState(false);
   // Banner ringkasan hanya muncul setelah pengguna mencoba menyimpan
   const [submitAttempted, setSubmitAttempted] = useState(false);
   // POST /transactions tidak idempoten: cegah ketukan ganda sebelum render ulang
@@ -396,11 +397,13 @@ export function TransactionForm({
         />
       </View>
 
-      {/* Tanggal dan dompet */}
+      {/* Tanggal, waktu, dan dompet */}
       <View
         ref={dateCardRef}
         className={`${CARD} gap-3 ${
-          hasFieldError(errors, "date") ? BORDER_ERROR : BORDER_NORMAL
+          hasFieldError(errors, "date") || hasFieldError(errors, "time")
+            ? BORDER_ERROR
+            : BORDER_NORMAL
         }`}
       >
         <Controller
@@ -409,7 +412,7 @@ export function TransactionForm({
           render={({ field: { value, onChange } }) => (
             <View>
               <Pressable
-                onPress={() => setPickerOpen(true)}
+                onPress={() => setDatePickerOpen(true)}
                 accessibilityRole="button"
                 accessibilityLabel="Ubah tanggal transaksi"
                 className="active:opacity-80"
@@ -433,14 +436,50 @@ export function TransactionForm({
                 message={errors.date?.message}
                 className="mt-0"
               />
-              <DatePickerModal
-                visible={pickerOpen}
+              <DateTimePickerModal
+                visible={datePickerOpen}
                 value={value}
                 minDate={earliestAllowedDate()}
                 maxDate={todayDate()}
                 accentColor={ui.accentColor}
                 onSelect={onChange}
-                onClose={() => setPickerOpen(false)}
+                onClose={() => setDatePickerOpen(false)}
+              />
+            </View>
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="time"
+          render={({ field: { value, onChange } }) => (
+            <View>
+              <Pressable
+                onPress={() => setTimePickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Ubah waktu transaksi"
+                className="active:opacity-80"
+              >
+                <View className="flex-row items-center gap-3 border-b border-[rgba(196,198,206,0.2)] pb-[13px]">
+                  <View className={`${BUBBLE} bg-[rgba(255,223,159,0.45)]`}>
+                    <Ionicons name="time-outline" size={20} color="#7a5900" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className={LABEL}>Waktu (WIB)</Text>
+                    <Text className={VALUE}>{value} WIB</Text>
+                  </View>
+                  <Ionicons name="create-outline" size={20} color="#43474d" />
+                </View>
+              </Pressable>
+              <FieldError message={errors.time?.message} className="mt-0" />
+              <DateTimePickerModal
+                key={timePickerOpen ? "time-picker-open" : "time-picker-closed"}
+                visible={timePickerOpen}
+                mode="time"
+                value={value}
+                accentColor={ui.accentColor}
+                onSelect={onChange}
+                onClose={() => setTimePickerOpen(false)}
               />
             </View>
           )}

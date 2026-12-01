@@ -7,6 +7,7 @@ export const FORM_FIELD_ORDER = [
   "amount",
   "categoryId",
   "date",
+  "time",
   "accountId",
   "description",
 ] as const;
@@ -17,6 +18,7 @@ const FIELD_LABELS: Record<TransactionFormField, string> = {
   amount: "Nominal",
   categoryId: "Kategori",
   date: "Tanggal",
+  time: "Waktu",
   accountId: "Dompet",
   description: "Catatan",
 };
