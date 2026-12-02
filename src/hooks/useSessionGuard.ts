@@ -1,9 +1,12 @@
-import { useAuthStore } from "@/features/auth/authStore";
+import {
+    useAuthStore,
+    type UnavailableReason,
+} from "@/features/auth/authStore";
 import {
     resolveOnboardingStep,
     useOnboardingStore,
 } from "@/features/onboarding/onboardingStore";
-import { apiClient } from "@/lib/api/client";
+import { ApiRequestError, apiClient } from "@/lib/api/client";
 import { getTokens } from "@/lib/storage/keychain";
 import type { UserProfile } from "@/types/api";
 import { useRouter, useSegments, type Href } from "expo-router";
@@ -18,6 +21,20 @@ const ONBOARDING_ROUTE = {
 // Layar onboarding yang bukan langkah resume: jangan dialihkan oleh guard.
 // whatsapp-verify adalah lanjutan di dalam alur WhatsApp.
 const NON_RESUME_ONBOARDING_SCREEN = "whatsapp-verify";
+
+function resolveUnavailableReason(error: unknown): UnavailableReason {
+    if (error instanceof ApiRequestError) {
+        if (error.code === "NETWORK_ERROR") return "network";
+        if (
+            error.code === "SERVICE_UNAVAILABLE" ||
+            error.code === "INTERNAL_ERROR" ||
+            error.status >= 500
+        ) {
+            return "server";
+        }
+    }
+    return "server";
+}
 
 // Guard sesi bertugas menyelesaikan status auth dan memilih langkah onboarding.
 // Pembatasan akses rute kini dilakukan deklaratif lewat Stack.Protected di
@@ -56,7 +73,7 @@ export function useSessionGuard() {
                 // apiClient menangani refresh token saat 401
                 const user = await apiClient.get<UserProfile>("/me");
                 if (!cancelled) setUser(user);
-            } catch {
+            } catch (error) {
                 if (cancelled) return;
                 // Bila sesi berakhir (refresh token ditolak), apiClient sudah
                 // memanggil setSignedOut via sessionExpiredHandler sebelum melempar
@@ -64,8 +81,8 @@ export function useSessionGuard() {
                 // dengan "unavailable".
                 if (useAuthStore.getState().status === "signedOut") return;
                 // Jaringan tidak terjangkau atau server error (5xx):
-                // token dipertahankan, status unavailable menampilkan layar khusus
-                setUnavailable();
+                // token dipertahankan, status unavailable menampilkan layar khusus.
+                setUnavailable(resolveUnavailableReason(error));
             }
         }
 

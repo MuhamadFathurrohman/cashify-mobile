@@ -14,8 +14,8 @@ import { NOTIFICATIONS_HREF } from "@/features/notifications/notificationRoute";
 import { useWhatsAppStatus } from "@/features/whatsapp/useWhatsApp";
 import { WhatsAppLinkBanner } from "@/features/whatsapp/WhatsAppLinkBanner";
 import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
+import { networkOrFallbackMessage } from "@/features/transactions/transactionErrorMessages";
 import { useUIStore } from "@/stores/ui.store";
-import { ApiRequestError } from "@/lib/api/client";
 import {
   currentDay,
   currentMonth,
@@ -41,6 +41,7 @@ export default function HomeScreen() {
   const tabBarSpace = useTabBarClearance();
   useRefreshOnFocus();
   const fullName = useAuthStore((state) => state.user?.full_name);
+  const firstName = fullName?.trim().split(/\s+/)[0] ?? null;
   const whatsapp = useWhatsAppStatus();
   const unreadNotifications = useUnreadNotifications();
   const bannerDismissed = useUIStore((state) => state.isWhatsAppBannerDismissed);
@@ -92,11 +93,8 @@ export default function HomeScreen() {
     [router],
   );
 
-  // Pesan jaringan dari apiClient sudah berbahasa Indonesia; galat lain dibuat umum
-  const errorMessage =
-    error instanceof ApiRequestError && error.code === "NETWORK_ERROR"
-      ? error.message
-      : FALLBACK_ERROR;
+  // Pesan jaringan/server dari apiClient sudah berbahasa Indonesia; galat lain dibuat umum
+  const errorMessage = networkOrFallbackMessage(error, FALLBACK_ERROR);
 
   // Refresh gagal sementara data lama masih ada: beri tahu tanpa mengosongkan layar.
   // Banner tetap tampil selama retry (status memuat di tombol) agar tidak berkedip.
@@ -195,8 +193,12 @@ export default function HomeScreen() {
         }
       >
         <View>
-          <Text className="font-sans text-2xl font-bold leading-[30px] tracking-[-0.6px] text-[#001d37]">
-            {fullName ? `Halo, ${fullName}` : "Halo!"}
+          <Text
+            className="font-sans text-2xl font-bold leading-[30px] tracking-[-0.6px] text-[#001d37]"
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {firstName ? `Halo, ${firstName}` : "Halo!"}
           </Text>
           <Text className="font-sans pt-[2px] text-sm leading-5 text-[#43474d]">
             Kelola Keuanganmu, Untuk Mencapai Tujuan.

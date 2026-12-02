@@ -6,6 +6,8 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 
 export default function UnavailableScreen() {
   const setLoading = useAuthStore((s) => s.setLoading);
+  const reason = useAuthStore((s) => s.unavailableReason ?? "network");
+  const isServerUnavailable = reason === "server";
   const [isRetrying, setIsRetrying] = useState(false);
 
   const handleRetry = () => {
@@ -42,16 +44,26 @@ export default function UnavailableScreen() {
         >
           {/* Ikon */}
           <View className="w-[80px] h-[80px] rounded-full bg-[rgba(0,108,80,0.08)] items-center justify-center">
-            <Ionicons name="wifi-outline" size={40} color="#006c50" />
+            <Ionicons
+              name={
+                isServerUnavailable
+                  ? "cloud-offline-outline"
+                  : "wifi-outline"
+              }
+              size={40}
+              color="#006c50"
+            />
           </View>
 
           {/* Teks */}
           <View className="w-full items-center gap-2">
             <Text className="font-sans text-[#001d37] text-[20px] font-semibold leading-[26px] tracking-[-0.3px] text-center">
-              Tidak Ada Koneksi
+              {isServerUnavailable ? "Server Tidak Tersedia" : "Tidak Dapat Terhubung"}
             </Text>
             <Text className="font-sans text-[#43474d] text-[12px] font-normal leading-[18px] text-center">
-              Periksa koneksi internetmu dan coba lagi.
+              {isServerUnavailable
+                ? "Server Cashify sedang tidak dapat diakses. Coba lagi beberapa saat lagi."
+                : "Periksa koneksi internetmu, lalu coba lagi."}
             </Text>
           </View>
 
@@ -68,6 +80,7 @@ export default function UnavailableScreen() {
             onPress={handleRetry}
             disabled={isRetrying}
             activeOpacity={0.85}
+            accessibilityRole="button"
           >
             {isRetrying ? (
               <ActivityIndicator size="small" color="#ffffff" />

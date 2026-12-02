@@ -79,6 +79,15 @@ function toApiError(status: number, body: unknown): ApiRequestError {
     if (error?.code && error.message) {
         return new ApiRequestError(error.code, error.message, status, error.details);
     }
+    // VPS yang paused/mati sering membalas HTML 502/503/504, bukan JSON.
+    // Jangan tampilkan ini sebagai masalah data/respons tidak valid.
+    if (status >= 500) {
+        return new ApiRequestError(
+            "SERVICE_UNAVAILABLE",
+            "Server sedang tidak tersedia. Coba lagi beberapa saat lagi.",
+            status
+        );
+    }
     return new ApiRequestError(
         "INVALID_RESPONSE",
         "Server memberikan respons yang tidak valid. Coba lagi.",

@@ -21,8 +21,8 @@ import {
   useTransactionSummary,
 } from "@/features/transactions/history/useTransactionSummary";
 import { transactionKeys } from "@/features/transactions/transactionKeys";
+import { networkOrFallbackMessage } from "@/features/transactions/transactionErrorMessages";
 import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
-import { ApiRequestError } from "@/lib/api/client";
 import type {
   TransactionListParams,
   TransactionListResponse,
@@ -41,9 +41,7 @@ const FALLBACK_ERROR =
 const keyExtractor = (group: DateGroup) => group.date;
 
 function errorMessage(error: unknown): string {
-  return error instanceof ApiRequestError && error.code === "NETWORK_ERROR"
-    ? error.message
-    : FALLBACK_ERROR;
+  return networkOrFallbackMessage(error, FALLBACK_ERROR);
 }
 
 function GroupSeparator() {

@@ -3,6 +3,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { SkeletonBlock, SkeletonPulse } from "@/components/ui/Skeleton";
 import { notify } from "@/components/ui/notify";
 import { TransactionHeader } from "@/features/transactions/TransactionHeader";
+import { networkOrFallbackMessage } from "@/features/transactions/transactionErrorMessages";
 import {
     useUpdateWhatsAppPreferences,
     useWhatsAppStatus,
@@ -219,12 +220,10 @@ export function NotificationSettingsScreen() {
                 ) : status.isError && !status.data ? (
                     <ErrorState
                         title="Gagal memuat pengaturan"
-                        message={
-                            status.error instanceof ApiRequestError &&
-                            status.error.code === "NETWORK_ERROR"
-                                ? status.error.message
-                                : FALLBACK_ERROR
-                        }
+                        message={networkOrFallbackMessage(
+                            status.error,
+                            FALLBACK_ERROR,
+                        )}
                         onRetry={() => void status.refetch()}
                         retrying={status.isFetching}
                     />

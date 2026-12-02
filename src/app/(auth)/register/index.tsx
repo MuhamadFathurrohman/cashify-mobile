@@ -85,7 +85,10 @@ export default function RegisterAccountScreen() {
           className={`grow px-6 justify-between gap-8 ${
             keyboardVisible ? "pt-[50px]" : "pt-20"
           }`}
-          style={viewportHeight > 0 ? { minHeight: viewportHeight } : undefined}
+          style={{
+            minHeight: viewportHeight > 0 ? viewportHeight : undefined,
+            paddingBottom: insets.bottom + 16,
+          }}
         >
           {/* ── Branding + Form ── */}
           <View className="w-full items-center">
@@ -261,30 +264,26 @@ export default function RegisterAccountScreen() {
                     Daftar dengan Google
                   </Text>
                 </TouchableOpacity>
+
+                {/* Sudah punya akun */}
+                <View className="flex-row items-center justify-center pt-1">
+                  <Text className="font-sans text-[#43474d] text-[12px] font-normal leading-[18px]">
+                    Sudah punya akun?{" "}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={handleGoToLogin}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                  >
+                    <Text className="font-sans text-[#006c50] text-[12px] font-semibold leading-[18px]">
+                      Masuk
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </Animated.View>
           </View>
 
-          {/* ── Footer ── */}
-          <View
-            className="w-full pt-4 items-center"
-            style={{ paddingBottom: insets.bottom + 16 }}
-          >
-            <View className="flex-row items-center justify-center">
-              <Text className="font-sans text-[#43474d] text-[12px] font-normal leading-[18px]">
-                Sudah punya akun?{" "}
-              </Text>
-              <TouchableOpacity
-                onPress={handleGoToLogin}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="button"
-              >
-                <Text className="font-sans text-[#006c50] text-[12px] font-semibold leading-[18px]">
-                  Masuk
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
         </View>
       </KeyboardScreen>
     </View>

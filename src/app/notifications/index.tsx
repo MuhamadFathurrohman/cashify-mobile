@@ -8,6 +8,7 @@ import { NotificationsFooter } from "@/features/notifications/NotificationsFoote
 import { NotificationsHeader } from "@/features/notifications/NotificationsHeader";
 import { NotificationsSkeleton } from "@/features/notifications/NotificationsSkeleton";
 import { notificationKeys } from "@/features/notifications/notificationKeys";
+import { networkOrFallbackMessage } from "@/features/transactions/transactionErrorMessages";
 import { useMarkNotificationRead } from "@/features/notifications/useMarkNotificationRead";
 import { useNotifications } from "@/features/notifications/useNotifications";
 import { useUnreadNotifications } from "@/features/notifications/useUnreadNotifications";
@@ -41,9 +42,7 @@ function ItemSeparator() {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof ApiRequestError && error.code === "NETWORK_ERROR"
-    ? error.message
-    : FALLBACK_ERROR;
+  return networkOrFallbackMessage(error, FALLBACK_ERROR);
 }
 
 export default function NotificationsScreen() {

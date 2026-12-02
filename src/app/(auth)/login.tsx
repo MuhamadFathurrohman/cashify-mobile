@@ -330,6 +330,22 @@ export default function LoginScreen() {
                     Lanjutkan dengan Google
                   </Text>
                 </TouchableOpacity>
+
+                {/* Daftar akun */}
+                <View className="flex-row items-center justify-center pt-1">
+                  <Text className="font-sans text-[#43474d] text-[12px] font-normal leading-[16px]">
+                    Belum punya akun?{" "}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => router.push("/(auth)/register")}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                  >
+                    <Text className="font-sans text-[#006c50] text-[12px] font-semibold tracking-[0.24px] leading-[16px]">
+                      Daftar sekarang
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </Animated.View>
           </View>
@@ -342,20 +358,6 @@ export default function LoginScreen() {
             className="w-full pt-8 gap-3 items-center"
             style={{ paddingBottom: insets.bottom + 16 }}
           >
-            <View className="flex-row items-center justify-center">
-              <Text className="font-sans text-[#43474d] text-[12px] font-normal leading-[16px]">
-                Belum punya akun?{" "}
-              </Text>
-              <TouchableOpacity
-                onPress={() => router.push("/(auth)/register")}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Text className="font-sans text-[#006c50] text-[12px] font-semibold tracking-[0.24px] leading-[16px]">
-                  Daftar sekarang
-                </Text>
-              </TouchableOpacity>
-            </View>
-
             <View className="flex-row items-center justify-center opacity-60 gap-4">
               <TouchableOpacity>
                 <Text className="font-sans text-[#74777e] text-[10px] font-semibold tracking-[0.4px] leading-[14px]">

@@ -4,7 +4,13 @@ import { ApiRequestError } from "@/lib/api/client";
 // 404, 409, 429, 503, dan gagal jaringan; kode lain diberi pesan umum.
 function backendMessage(err: unknown): string | null {
     if (!(err instanceof ApiRequestError)) return null;
-    if (err.code === "NETWORK_ERROR") return err.message;
+    if (
+        err.code === "NETWORK_ERROR" ||
+        err.code === "SERVICE_UNAVAILABLE" ||
+        err.code === "INTERNAL_ERROR"
+    ) {
+        return err.message;
+    }
     if ([404, 409, 429, 503].includes(err.status)) return err.message;
     return null;
 }
