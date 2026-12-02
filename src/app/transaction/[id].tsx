@@ -1,5 +1,6 @@
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { notify } from "@/components/ui/notify";
 import { TransactionHeader } from "@/features/transactions/TransactionHeader";
 import { TransactionDetailCard } from "@/features/transactions/detail/TransactionDetailCard";
 import { TransactionDetailSkeleton } from "@/features/transactions/detail/TransactionDetailSkeleton";
@@ -19,7 +20,6 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { toast } from "sonner-native";
 
 const FALLBACK_LOAD_ERROR =
   "Detail transaksi belum bisa dimuat. Coba lagi sebentar lagi.";
@@ -53,15 +53,15 @@ export default function TransactionDetailScreen() {
       // 404 = transaksi sudah tidak ada (mis. dihapus dari perangkat lain);
       // hasil akhirnya sama, jadi diperlakukan seperti berhasil.
       if (error instanceof ApiRequestError && error.status === 404) {
-        toast.success("Transaksi sudah tidak ada");
+        notify.success("Transaksi sudah tidak ada");
         close();
         return;
       }
-      toast.error(networkOrFallbackMessage(error, FALLBACK_DELETE_ERROR));
+      notify.error(networkOrFallbackMessage(error, FALLBACK_DELETE_ERROR));
       return;
     }
     setConfirmVisible(false);
-    toast.success("Transaksi dihapus");
+    notify.success("Transaksi dihapus");
     close();
   };
 

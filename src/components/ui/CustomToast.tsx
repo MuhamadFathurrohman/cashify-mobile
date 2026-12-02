@@ -5,23 +5,23 @@ import { toast } from "sonner-native";
 // Class harus string utuh (bukan hasil interpolasi) agar terdeteksi scanner Tailwind
 const VARIANT_CONFIG = {
   success: {
-    box: "bg-[#f2fbf5] border-[#52c974]",
-    circle: "bg-[#34c759]",
+    box: "bg-[#ecfdf5] border-[#22c55e]",
+    circle: "bg-[#15803d]",
     icon: "checkmark",
   },
   error: {
-    box: "bg-[#fff5f5] border-[#f87171]",
-    circle: "bg-[#ef4444]",
+    box: "bg-[#fef2f2] border-[#ef4444]",
+    circle: "bg-[#b91c1c]",
     icon: "close",
   },
   warning: {
-    box: "bg-[#fffbf0] border-[#f59e0b]",
-    circle: "bg-[#f59e0b]",
+    box: "bg-[#fffbeb] border-[#f59e0b]",
+    circle: "bg-[#b45309]",
     icon: null, // dirender sebagai teks "!"
   },
   info: {
-    box: "bg-[#f2f7ff] border-[#3b82f6]",
-    circle: "bg-[#2563eb]",
+    box: "bg-[#eff6ff] border-[#3b82f6]",
+    circle: "bg-[#1d4ed8]",
     icon: "information",
   },
 } as const;
@@ -72,11 +72,11 @@ export function CustomToast({
 
       {/* Teks: tanpa numberOfLines agar pesan terbaca penuh */}
       <View className="mr-1 flex-1">
-        <Text className="font-sans text-[13px] font-bold leading-[20px] tracking-[-0.3px] text-[#1e293b]">
+        <Text className="font-sans text-[13px] font-bold leading-[20px] tracking-[-0.3px] text-[#0f172a]">
           {title}
         </Text>
         {description ? (
-          <Text className="font-sans mt-0.5 text-[11px] font-normal leading-[17px] text-[#64748b]">
+          <Text className="font-sans mt-0.5 text-[11px] font-normal leading-[17px] text-[#475569]">
             {description}
           </Text>
         ) : null}

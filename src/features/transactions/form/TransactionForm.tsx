@@ -1,5 +1,6 @@
 import { DateTimePickerModal } from "@/components/ui/DateTimePickerModal";
 import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
+import { notify } from "@/components/ui/notify";
 import {
   SegmentedControl,
   type SegmentOption,
@@ -21,7 +22,6 @@ import {
   type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { toast } from "sonner-native";
 import {
   buildCreateRequest,
   buildUpdateRequest,
@@ -226,7 +226,7 @@ export function TransactionForm({
       if (info.field && info.field !== "accountId") {
         setError(info.field, { type: "server", message: info.message });
       } else {
-        toast.error(info.message);
+        notify.error(info.message);
       }
     };
 
@@ -238,7 +238,7 @@ export function TransactionForm({
       );
       if (!body) {
         // PATCH tanpa perubahan ditolak server; tidak ada yang perlu dikirim
-        toast.info("Tidak ada perubahan untuk disimpan");
+        notify.info("Tidak ada perubahan untuk disimpan");
         onDone();
         return;
       }
@@ -252,7 +252,7 @@ export function TransactionForm({
         return;
       }
       setSubmitAttempted(false);
-      toast.success("Transaksi diperbarui");
+      notify.success("Transaksi diperbarui");
       onDone();
       return;
     }
@@ -266,7 +266,7 @@ export function TransactionForm({
       return;
     }
     setSubmitAttempted(false);
-    toast.success(ui.successMessage);
+    notify.success(ui.successMessage);
     onDone();
   };
 

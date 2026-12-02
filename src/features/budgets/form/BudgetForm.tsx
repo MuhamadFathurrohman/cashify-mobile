@@ -1,5 +1,6 @@
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
+import { notify } from "@/components/ui/notify";
 import { useCategories } from "@/features/transactions/useCategories";
 import { useKeyboardAwareScreen } from "@/hooks/useKeyboardAwareScreen";
 import type { BudgetDetail } from "@/types/api";
@@ -15,7 +16,6 @@ import {
   type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { toast } from "sonner-native";
 import { resolveBudgetError, type BudgetFormField } from "../budgetErrors";
 import { currentPeriodStart } from "../budgetPeriods";
 import {
@@ -329,7 +329,7 @@ export function BudgetForm({
   const showError = (error: unknown, mapAllocationToTotal = false) => {
     const info = resolveBudgetError(error);
     if (info.field === "form") {
-      toast.error(info.message);
+      notify.error(info.message);
       return;
     }
     // Saat hanya mengubah total, backend menandai `categories`; pesannya harus
@@ -377,7 +377,7 @@ export function BudgetForm({
     submittingRef.current = true;
     try {
       await updateTotal.mutateAsync({ budgetId: budget.id, totalAmount: total });
-      toast.success("Total anggaran diperbarui");
+      notify.success("Total anggaran diperbarui");
       onEditingTotalChange(false);
       setAttempted(false);
       scrollTop();
@@ -414,7 +414,7 @@ export function BudgetForm({
             periodStart: currentPeriodStart(),
           }),
         );
-        toast.success("Anggaran dibuat");
+        notify.success("Anggaran dibuat");
       } else if (mode === "edit" && budget) {
         await updateCategory.mutateAsync({
           budget,
@@ -422,7 +422,7 @@ export function BudgetForm({
           amount,
           threshold,
         });
-        toast.success("Anggaran kategori diperbarui");
+        notify.success("Anggaran kategori diperbarui");
       } else if (budget) {
         await addCategory.mutateAsync({
           budget,
@@ -430,7 +430,7 @@ export function BudgetForm({
           amount,
           threshold,
         });
-        toast.success("Anggaran per kategori ditambahkan");
+        notify.success("Anggaran per kategori ditambahkan");
       }
       onDone();
     } catch (error) {
@@ -446,12 +446,12 @@ export function BudgetForm({
     submittingRef.current = true;
     try {
       await removeCategory.mutateAsync({ budget, categoryId });
-      toast.success("Rincian kategori dihapus");
+      notify.success("Rincian kategori dihapus");
       setDeleteConfirmVisible(false);
       onDone();
     } catch (error) {
       // Tidak ada kolom form untuk aksi ini; pesan backend ditampilkan sebagai toast.
-      toast.error(resolveBudgetError(error).message);
+      notify.error(resolveBudgetError(error).message);
       setDeleteConfirmVisible(false);
     } finally {
       submittingRef.current = false;
