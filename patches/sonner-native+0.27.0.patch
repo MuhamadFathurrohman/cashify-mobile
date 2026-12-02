@@ -1,0 +1,163 @@
+diff --git a/node_modules/sonner-native/lib/module/gestures.js b/node_modules/sonner-native/lib/module/gestures.js
+index 006393c..2058825 100644
+--- a/node_modules/sonner-native/lib/module/gestures.js
++++ b/node_modules/sonner-native/lib/module/gestures.js
+@@ -142,7 +142,7 @@ export const ToastSwipeHandler = ({
+       aStyle.opacity = interpolate(translate.value, [0, direction === 'left' ? -windowWidth : -60], [1, 0]);
+     }
+     return aStyle;
+-  }, [direction, translate, windowWidth]);
++  }, Platform.OS === 'web' ? [direction, translate, windowWidth] : undefined);
+   return /*#__PURE__*/_jsx(GestureDetector, {
+     gesture: Gesture.Race(tap, pan),
+     children: /*#__PURE__*/_jsx(Animated.View, {
+diff --git a/node_modules/sonner-native/lib/module/use-toast-animations.js b/node_modules/sonner-native/lib/module/use-toast-animations.js
+index 52e05b6..282e471 100644
+--- a/node_modules/sonner-native/lib/module/use-toast-animations.js
++++ b/node_modules/sonner-native/lib/module/use-toast-animations.js
+@@ -1,7 +1,7 @@
+ "use strict";
+ 
+ import * as React from 'react';
+-import { useWindowDimensions } from 'react-native';
++import { Platform, useWindowDimensions } from 'react-native';
+ import { useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+ import { STACKING_ANIMATION_DURATION } from "./animations.js";
+ import { easeOutQuartFn } from "./easings.js";
+@@ -24,7 +24,7 @@ export const useToastAnimations = ({
+         scale: wiggleSharedValue.value
+       }]
+     };
+-  }, [wiggleSharedValue]);
++  }, Platform.OS === 'web' ? [wiggleSharedValue] : undefined);
+ 
+   // ScaleX: visual narrowing avoids layout-width changes that cause text rewrap
+   const {
+@@ -46,7 +46,7 @@ export const useToastAnimations = ({
+       duration: STACKING_ANIMATION_DURATION,
+       easing: easeOutQuartFn
+     });
+-  }, [enableStacking, numberOfToasts, index, toastPosition, isExpanded, stackGap, screenWidth]);
++  }, Platform.OS === 'web' ? [enableStacking, numberOfToasts, index, toastPosition, isExpanded, stackGap, screenWidth] : undefined);
+   const absolutePositionStyle = useAnimatedStyle(() => {
+     const base = {
+       position: 'absolute',
+@@ -63,7 +63,7 @@ export const useToastAnimations = ({
+       base.top = 0;
+     }
+     return base;
+-  }, [yPosition, toastPosition, stackScaleX]);
++  }, Platform.OS === 'web' ? [yPosition, toastPosition, stackScaleX] : undefined);
+   const wiggle = React.useCallback(() => {
+     'worklet';
+ 
+diff --git a/node_modules/sonner-native/lib/module/use-toast-position.js b/node_modules/sonner-native/lib/module/use-toast-position.js
+index 5ef8eaa..f957f1c 100644
+--- a/node_modules/sonner-native/lib/module/use-toast-position.js
++++ b/node_modules/sonner-native/lib/module/use-toast-position.js
+@@ -1,6 +1,7 @@
+ "use strict";
+ 
+ import { useMemo } from 'react';
++import { Platform } from 'react-native';
+ import { useDerivedValue, withTiming } from 'react-native-reanimated';
+ import { STACKING_ANIMATION_DURATION } from "./animations.js";
+ import { easeOutQuartFn } from "./easings.js";
+@@ -37,7 +38,7 @@ export const useToastPosition = ({
+       duration: STACKING_ANIMATION_DURATION,
+       easing: easeOutQuartFn
+     });
+-  }, [id, index, numberOfToasts, enableStacking, position, toastHeightsVersion, gap, orderedIdsKey, isExpanded, stackGap]);
++  }, Platform.OS === 'web' ? [id, index, numberOfToasts, enableStacking, position, toastHeightsVersion, gap, orderedIdsKey, isExpanded, stackGap] : undefined);
+   return yPosition;
+ };
+ //# sourceMappingURL=use-toast-position.js.map
+\ No newline at end of file
+diff --git a/node_modules/sonner-native/src/gestures.tsx b/node_modules/sonner-native/src/gestures.tsx
+index a27988c..c15ef69 100644
+--- a/node_modules/sonner-native/src/gestures.tsx
++++ b/node_modules/sonner-native/src/gestures.tsx
+@@ -188,7 +188,7 @@ export const ToastSwipeHandler: React.FC<
+     }
+ 
+     return aStyle;
+-  }, [direction, translate, windowWidth]);
++  }, Platform.OS === 'web' ? [direction, translate, windowWidth] : undefined);
+ 
+   return (
+     <GestureDetector gesture={Gesture.Race(tap, pan)}>
+diff --git a/node_modules/sonner-native/src/use-toast-animations.ts b/node_modules/sonner-native/src/use-toast-animations.ts
+index 6da145f..137f065 100644
+--- a/node_modules/sonner-native/src/use-toast-animations.ts
++++ b/node_modules/sonner-native/src/use-toast-animations.ts
+@@ -1,5 +1,5 @@
+ import * as React from 'react';
+-import { useWindowDimensions } from 'react-native';
++import { Platform, useWindowDimensions } from 'react-native';
+ import {
+   useAnimatedStyle,
+   useDerivedValue,
+@@ -39,7 +39,7 @@ export const useToastAnimations = ({
+     return {
+       transform: [{ scale: wiggleSharedValue.value }],
+     };
+-  }, [wiggleSharedValue]);
++  }, Platform.OS === 'web' ? [wiggleSharedValue] : undefined);
+ 
+   // ScaleX: visual narrowing avoids layout-width changes that cause text rewrap
+   const { width: screenWidth } = useWindowDimensions();
+@@ -60,7 +60,7 @@ export const useToastAnimations = ({
+       duration: STACKING_ANIMATION_DURATION,
+       easing: easeOutQuartFn,
+     });
+-  }, [
++  }, Platform.OS === 'web' ? [
+     enableStacking,
+     numberOfToasts,
+     index,
+@@ -68,7 +68,7 @@ export const useToastAnimations = ({
+     isExpanded,
+     stackGap,
+     screenWidth,
+-  ]);
++  ] : undefined);
+ 
+   const absolutePositionStyle = useAnimatedStyle(() => {
+     const base: Record<string, unknown> = {
+@@ -85,7 +85,7 @@ export const useToastAnimations = ({
+       base.top = 0;
+     }
+     return base;
+-  }, [yPosition, toastPosition, stackScaleX]);
++  }, Platform.OS === 'web' ? [yPosition, toastPosition, stackScaleX] : undefined);
+ 
+   const wiggle = React.useCallback(() => {
+     'worklet';
+diff --git a/node_modules/sonner-native/src/use-toast-position.ts b/node_modules/sonner-native/src/use-toast-position.ts
+index 0f9b5c7..fb1b7d8 100644
+--- a/node_modules/sonner-native/src/use-toast-position.ts
++++ b/node_modules/sonner-native/src/use-toast-position.ts
+@@ -1,4 +1,5 @@
+ import { useMemo } from 'react';
++import { Platform } from 'react-native';
+ import { useDerivedValue, withTiming } from 'react-native-reanimated';
+ import { STACKING_ANIMATION_DURATION } from './animations';
+ import { easeOutQuartFn } from './easings';
+@@ -54,7 +55,7 @@ export const useToastPosition = ({
+       duration: STACKING_ANIMATION_DURATION,
+       easing: easeOutQuartFn,
+     });
+-  }, [
++  }, Platform.OS === 'web' ? [
+     id,
+     index,
+     numberOfToasts,
+@@ -65,7 +66,7 @@ export const useToastPosition = ({
+     orderedIdsKey,
+     isExpanded,
+     stackGap,
+-  ]);
++  ] : undefined);
+ 
+   return yPosition;
+ };
