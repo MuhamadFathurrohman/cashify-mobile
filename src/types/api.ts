@@ -82,11 +82,7 @@ export interface ResetPasswordRequest {
     password: string;
 }
 
-// ⚠️ DEV BUILD REQUIRED: Google Sign-In membutuhkan development build.
-// Tipe ini sudah siap; implementasi native diaktifkan setelah:
-// 1. webClientId dari tim backend diisi di app.json
-// 2. npx expo run:android dijalankan
-// 3. Keputusan Expo Go vs development build dikonfirmasi
+// Google Sign-In: token dari native Android dikirim ke backend.
 export interface GoogleAuthRequest {
     id_token: string;
 }

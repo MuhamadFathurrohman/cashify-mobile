@@ -44,12 +44,8 @@ async function resetPasswordApi(payload: ResetPasswordRequest): Promise<void> {
     await apiClient.post<void>("/auth/reset-password", payload, false);
 }
 
-// ⚠️ DEV BUILD REQUIRED: useGoogleAuth membutuhkan development build.
-// GoogleSignin.signIn() hanya bisa dipanggil setelah:
-// 1. webClientId dari tim backend diisi di app.json
-// 2. npx expo run:android dijalankan
-// 3. Keputusan Expo Go vs development build dikonfirmasi
-// Pola alur: GoogleSignin.signIn() → dapat id_token → POST /auth/google → simpan token → setUser
+// Google Sign-In: id_token dari native Android dikirim ke backend,
+// lalu sesi disimpan seperti login biasa.
 async function googleAuthApi(payload: GoogleAuthRequest): Promise<GoogleAuthResponse> {
     const response = await apiClient.post<GoogleAuthResponse>(
         "/auth/google",

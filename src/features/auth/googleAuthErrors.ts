@@ -1,16 +1,18 @@
-// ⚠️ DEV BUILD REQUIRED: file ini dipakai saat Google Sign-In aktif.
-// Aktifkan setelah development build siap dan webClientId diisi di app.json.
-
 import { ApiRequestError } from "@/lib/api/client";
 
 // ─── Kode error dari @react-native-google-signin/google-signin ────────────────
 // Referensi: https://react-native-google-signin.github.io/docs/errors
-const GOOGLE_SIGNIN_ERROR = {
+export const GOOGLE_SIGNIN_ERROR = {
     SIGN_IN_CANCELLED: "SIGN_IN_CANCELLED",   // user menutup dialog
     IN_PROGRESS: "IN_PROGRESS",               // sign-in sedang berjalan
     PLAY_SERVICES_NOT_AVAILABLE: "PLAY_SERVICES_NOT_AVAILABLE",
     SIGN_IN_REQUIRED: "SIGN_IN_REQUIRED",
     ONE_TAP_START_FAILED: "ONE_TAP_START_FAILED",
+    // Error dari helper lokal googleSignIn.ts
+    MODULE_UNAVAILABLE: "GOOGLE_SIGNIN_MODULE_UNAVAILABLE",
+    NOT_CONFIGURED: "GOOGLE_SIGNIN_NOT_CONFIGURED",
+    MISSING_ID_TOKEN: "GOOGLE_SIGNIN_MISSING_ID_TOKEN",
+    UNSUPPORTED_PLATFORM: "GOOGLE_SIGNIN_UNSUPPORTED_PLATFORM",
 } as const;
 
 // ─── Helper: format retry_after_seconds → "X menit" ──────────────────────────
@@ -29,6 +31,22 @@ export function resolveGoogleSignInError(error: unknown): string | null {
 
         // Sign-in sedang berjalan (ketukan ganda) — tidak perlu toast
         if (code === GOOGLE_SIGNIN_ERROR.IN_PROGRESS) return null;
+
+        if (code === GOOGLE_SIGNIN_ERROR.MODULE_UNAVAILABLE) {
+            return "Login Google membutuhkan development build. Jalankan aplikasi lewat development build, bukan Expo Go.";
+        }
+
+        if (code === GOOGLE_SIGNIN_ERROR.NOT_CONFIGURED) {
+            return "Konfigurasi Google Sign-In belum lengkap. Hubungi pengembang.";
+        }
+
+        if (code === GOOGLE_SIGNIN_ERROR.MISSING_ID_TOKEN) {
+            return "Google tidak mengirim token login. Coba lagi.";
+        }
+
+        if (code === GOOGLE_SIGNIN_ERROR.UNSUPPORTED_PLATFORM) {
+            return "Login Google saat ini hanya tersedia di Android.";
+        }
 
         // Google Play Services tidak tersedia — jarang di emulator modern
         if (code === GOOGLE_SIGNIN_ERROR.PLAY_SERVICES_NOT_AVAILABLE) {

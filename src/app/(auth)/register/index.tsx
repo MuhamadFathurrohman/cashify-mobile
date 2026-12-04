@@ -3,6 +3,12 @@ import { FloatingInput } from "@/components/ui/FloatingInput";
 import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
 import { notify } from "@/components/ui/notify";
 import { StepIndicator } from "@/components/ui/StepIndicator";
+import { useGoogleAuth } from "@/features/auth/useAuth";
+import {
+  resolveGoogleAuthError,
+  resolveGoogleSignInError,
+} from "@/features/auth/googleAuthErrors";
+import { requestGoogleIdToken } from "@/features/auth/googleSignIn";
 import { useRegisterFlow } from "@/features/auth/RegisterContext";
 import {
   registerAccountSchema,
@@ -11,7 +17,7 @@ import {
 import { useKeyboardAwareScreen } from "@/hooks/useKeyboardAwareScreen";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
-import { ComponentRef, useRef } from "react";
+import { ComponentRef, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
@@ -27,6 +33,8 @@ export default function RegisterAccountScreen() {
   const router = useRouter();
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const { account, setAccount, emailError, setEmailError } = useRegisterFlow();
+  const { mutate: googleAuth, isPending: isGooglePending } = useGoogleAuth();
+  const [isGoogleSigningIn, setGoogleSigningIn] = useState(false);
 
   const {
     control,
@@ -48,13 +56,35 @@ export default function RegisterAccountScreen() {
 
   // data sudah di-trim oleh zodResolver
   const onSubmit = (data: RegisterAccountForm) => {
+    if (isGooglePending || isGoogleSigningIn) return;
+
     setEmailError(null);
     setAccount({ full_name: data.full_name, email: data.email });
     router.push("/(auth)/register/password");
   };
 
-  const handleGoogleRegister = () => {
-    notify.info("Segera Hadir", "Daftar dengan Google akan segera tersedia.");
+  const handleGoogleRegister = async () => {
+    if (isGooglePending || isGoogleSigningIn) return;
+
+    setGoogleSigningIn(true);
+    try {
+      const idToken = await requestGoogleIdToken();
+      if (!idToken) return; // pengguna menutup dialog Google
+
+      googleAuth(
+        { id_token: idToken },
+        {
+          onError: (error) => {
+            notify.error("Gagal Daftar", resolveGoogleAuthError(error));
+          },
+        },
+      );
+    } catch (error) {
+      const message = resolveGoogleSignInError(error);
+      if (message) notify.error("Gagal Daftar", message);
+    } finally {
+      setGoogleSigningIn(false);
+    }
   };
 
   // Bila layar dibuka tanpa riwayat (mis. deep link), kembali tidak mungkin
@@ -231,6 +261,7 @@ export default function RegisterAccountScreen() {
                   onPress={() => handleSubmit(onSubmit)()}
                   activeOpacity={0.85}
                   accessibilityRole="button"
+                  disabled={isGooglePending || isGoogleSigningIn}
                 >
                   <Text className="font-sans text-white text-[16px] font-semibold tracking-[-0.16px] leading-[22px]">
                     Lanjutkan
@@ -254,6 +285,7 @@ export default function RegisterAccountScreen() {
                   onPress={handleGoogleRegister}
                   activeOpacity={0.8}
                   accessibilityRole="button"
+                  disabled={isGooglePending || isGoogleSigningIn}
                 >
                   <Image
                     source={iconGoogle}

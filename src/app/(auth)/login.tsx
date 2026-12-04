@@ -3,11 +3,16 @@ import { FloatingInput } from "@/components/ui/FloatingInput";
 import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
 import { notify } from "@/components/ui/notify";
 import { useGoogleAuth, useLogin } from "@/features/auth/useAuth";
+import {
+  resolveGoogleAuthError,
+  resolveGoogleSignInError,
+} from "@/features/auth/googleAuthErrors";
+import { requestGoogleIdToken } from "@/features/auth/googleSignIn";
 import { useKeyboardAwareScreen } from "@/hooks/useKeyboardAwareScreen";
 import { ApiRequestError } from "@/lib/api/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
-import { ComponentRef, useRef } from "react";
+import { ComponentRef, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
@@ -71,6 +76,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const { mutate: login, isPending } = useLogin();
   const { mutate: googleAuth, isPending: isGooglePending } = useGoogleAuth();
+  const [isGoogleSigningIn, setGoogleSigningIn] = useState(false);
 
   const {
     control,
@@ -82,6 +88,8 @@ export default function LoginScreen() {
   });
 
   const onSubmit = (data: LoginForm) => {
+    if (isPending || isGooglePending || isGoogleSigningIn) return;
+
     login(
       { email: data.email, password: data.password },
       {
@@ -92,32 +100,28 @@ export default function LoginScreen() {
     );
   };
 
-  // ⚠️ DEV BUILD REQUIRED: aktifkan blok di bawah setelah development build siap.
-  // Langkah aktivasi:
-  // 1. Dapat webClientId dari tim backend → isi di app.json
-  // 2. Konfirmasi keputusan Expo Go vs development build
-  // 3. Jalankan: npx expo run:android
-  // 4. Import GoogleSignin dari @react-native-google-signin/google-signin
-  // 5. Tambah GoogleSignin.configure({ webClientId }) di luar komponen
-  // 6. Ganti isi fungsi ini dengan:
-  //    try {
-  //      await GoogleSignin.hasPlayServices();
-  //      const { data } = await GoogleSignin.signIn();
-  //      if (!data?.idToken) throw new Error("id_token tidak ditemukan");
-  //      googleAuth(
-  //        { id_token: data.idToken },
-  //        { onError: (err) => {
-  //            const msg = resolveGoogleAuthError(err);
-  //            if (msg) notify.error("Gagal Masuk", msg);
-  //          }
-  //        }
-  //      );
-  //    } catch (err) {
-  //      const msg = resolveGoogleSignInError(err);
-  //      if (msg) notify.error("Gagal Masuk", msg);
-  //    }
-  const handleGoogleLogin = () => {
-    notify.info("Segera Hadir", "Login dengan Google akan segera tersedia.");
+  const handleGoogleLogin = async () => {
+    if (isPending || isGooglePending || isGoogleSigningIn) return;
+
+    setGoogleSigningIn(true);
+    try {
+      const idToken = await requestGoogleIdToken();
+      if (!idToken) return; // pengguna menutup dialog Google
+
+      googleAuth(
+        { id_token: idToken },
+        {
+          onError: (error) => {
+            notify.error("Gagal Masuk", resolveGoogleAuthError(error));
+          },
+        },
+      );
+    } catch (error) {
+      const message = resolveGoogleSignInError(error);
+      if (message) notify.error("Gagal Masuk", message);
+    } finally {
+      setGoogleSigningIn(false);
+    }
   };
 
   const googleRef = useRef<ComponentRef<typeof TouchableOpacity>>(null);
@@ -290,7 +294,7 @@ export default function LoginScreen() {
                       elevation: 1,
                     }}
                     onPress={() => handleSubmit(onSubmit)()}
-                    disabled={isPending || isGooglePending}
+                    disabled={isPending || isGooglePending || isGoogleSigningIn}
                     activeOpacity={0.85}
                   >
                     {isPending ? (
@@ -319,7 +323,7 @@ export default function LoginScreen() {
                   className="h-[50px] w-full rounded-[16px] border border-[rgba(196,198,206,0.5)] bg-white flex-row items-center justify-center gap-3"
                   onPress={handleGoogleLogin}
                   activeOpacity={0.8}
-                  disabled={isPending || isGooglePending}
+                  disabled={isPending || isGooglePending || isGoogleSigningIn}
                 >
                   <Image
                     source={iconGoogle}
