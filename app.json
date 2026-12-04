@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "cashify",
+    "name": "Cashify",
     "slug": "cashify",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/cashify-icon.png",
+    "icon": "./assets/images/app-icon.png",
     "scheme": "cashify",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -12,9 +12,11 @@
     },
     "android": {
       "package": "com.cashify.app",
+      "icon": "./assets/images/app-icon.png",
       "adaptiveIcon": {
         "backgroundColor": "#f8f9ff",
-        "foregroundImage": "./assets/images/cashify-icon.png"
+        "foregroundImage": "./assets/images/adaptive-icon-foreground.png",
+        "monochromeImage": "./assets/images/adaptive-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -29,8 +31,9 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#f8f9ff",
-          "image": "./assets/images/splash-cashify.png",
-          "imageWidth": 256
+          "image": "./assets/images/splash-lockup.png",
+          "imageWidth": 288,
+          "resizeMode": "contain"
         }
       ],
       "@react-native-vector-icons/ionicons",

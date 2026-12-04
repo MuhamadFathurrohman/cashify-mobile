@@ -7,7 +7,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Animated, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import "../../global.css";
@@ -15,10 +16,18 @@ import "../../global.css";
 // Tahan native splash screen agar tidak hilang otomatis
 SplashScreen.preventAutoHideAsync();
 
-// Native splash memakai komposisi yang sama dengan CashifySplashScreen
-// (assets/images/splash-cashify.png), jadi peralihan ke layar pertama tidak
-// terasa sebagai lompatan. Fade hanya berefek penuh di iOS.
+// Native splash memakai lockup ringkas (icon + wordmark) agar aman di area
+// mask Android 12. Setelah app siap, overlay React splash memperlihatkan badge,
+// tagline, dan blob dengan fade-in sebelum Stack ditampilkan.
 SplashScreen.setOptions({ duration: 300, fade: true });
+
+// Native splash fade 300 ms -> extras fade-in 250 ms -> tahan 300 ms -> fade-out 200 ms.
+// Overlay tidak boleh berhenti tepat saat native splash selesai, karena akan tertutup.
+const NATIVE_FADE_MS = 300;
+const EXTRAS_FADE_MS = 250;
+const SPLASH_HOLD_MS = 300;
+const SPLASH_FADE_OUT_MS = 200;
+const SPLASH_REVEAL_MS = NATIVE_FADE_MS + EXTRAS_FADE_MS + SPLASH_HOLD_MS;
 
 startLinkCapture();
 
@@ -39,15 +48,33 @@ function RootLayoutNav() {
   const { isReady, redirectTo } = useSessionGuard();
   const status = useAuthStore((state) => state.status);
   const [fontsLoaded, fontError] = useFonts(APP_FONTS);
+  const [splashTransitionDone, setSplashTransitionDone] = useState(false);
+  const [splashOpacity] = useState(() => new Animated.Value(1));
 
   // Gagal memuat font tidak boleh memblokir aplikasi: lanjut dengan font sistem
   const appReady = isReady && (fontsLoaded || !!fontError);
 
   useEffect(() => {
-    if (appReady) {
-      SplashScreen.hide();
+    if (!appReady) {
+      return;
     }
-  }, [appReady]);
+
+    SplashScreen.hide();
+
+    const timeout = setTimeout(() => {
+      Animated.timing(splashOpacity, {
+        toValue: 0,
+        duration: SPLASH_FADE_OUT_MS,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) {
+          setSplashTransitionDone(true);
+        }
+      });
+    }, SPLASH_REVEAL_MS);
+
+    return () => clearTimeout(timeout);
+  }, [appReady, splashOpacity]);
 
   if (!appReady) {
     return <CashifySplashScreen />;
@@ -63,35 +90,51 @@ function RootLayoutNav() {
   // hasilnya layar "Unmatched Route" saat logout atau cold start tanpa sesi.
   // Nilainya dihitung dari status terkini di useSessionGuard.
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={status === "ready"} redirectTo={redirectTo}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="transaction" />
-        <Stack.Screen name="budget" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="whatsapp-link" />
-        <Stack.Screen name="notifications" />
-      </Stack.Protected>
+    <View style={{ flex: 1 }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={status === "ready"} redirectTo={redirectTo}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="transaction" />
+          <Stack.Screen name="budget" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="whatsapp-link" />
+          <Stack.Screen name="notifications" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={status === "signedOut"} redirectTo={redirectTo}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+        <Stack.Protected guard={status === "signedOut"} redirectTo={redirectTo}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
 
-      <Stack.Protected
-        guard={status === "needsOnboarding"}
-        redirectTo={redirectTo}
-      >
-        <Stack.Screen name="(onboarding)" />
-      </Stack.Protected>
+        <Stack.Protected
+          guard={status === "needsOnboarding"}
+          redirectTo={redirectTo}
+        >
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={status === "unavailable"} redirectTo={redirectTo}>
-        <Stack.Screen name="unavailable" />
-      </Stack.Protected>
+        <Stack.Protected
+          guard={status === "unavailable"}
+          redirectTo={redirectTo}
+        >
+          <Stack.Screen name="unavailable" />
+        </Stack.Protected>
 
-      {/* Tautan pemulihan password dari email bisa dibuka pada status apa pun yang
-          sudah resolve, termasuk saat sudah login. Tidak boleh diproteksi. */}
-      <Stack.Screen name="reset-password" />
-    </Stack>
+        {/* Tautan pemulihan password dari email bisa dibuka pada status apa pun yang
+            sudah resolve, termasuk saat sudah login. Tidak boleh diproteksi. */}
+        <Stack.Screen name="reset-password" />
+      </Stack>
+
+      {!splashTransitionDone ? (
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { zIndex: 10, elevation: 10, opacity: splashOpacity },
+          ]}
+        >
+          <CashifySplashScreen revealExtras />
+        </Animated.View>
+      ) : null}
+    </View>
   );
 }
 
