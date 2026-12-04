@@ -6,7 +6,7 @@ Transactions can be added manually in the app or sent to a WhatsApp bot, which r
 
 ## What the app does
 
-- **Auth and onboarding** — email and password sign-up, login, and password recovery; guided onboarding with starting balance and WhatsApp bot linking; Google Sign-In is prepared but not enabled yet.
+- **Auth and onboarding** — email and password sign-up, login, and password recovery; guided onboarding with starting balance and WhatsApp bot linking; Android Google Sign-In is implemented for debug builds, with Register runtime verified through onboarding and remaining login scenarios still pending.
 - **Dashboard** — balance, monthly income and expense summary, interactive cash flow chart, and recent transactions.
 - **Transactions** — create spending or income entries with category, date, account, and notes; browse a date-grouped history with search, type, category, and date filters plus paginated loading; open a detail view, edit, or delete an entry.
 - **Budgets** — one monthly budget with per-category limits, warning thresholds, and progress against actual spending.
