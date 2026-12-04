@@ -1,6 +1,7 @@
 import { AmbientBlob } from "@/components/ui/AmbientBlob";
 import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
 import { notify } from "@/components/ui/notify";
+import { OnboardingHeader } from "@/components/ui/OnboardingHeader";
 import { StepDots } from "@/components/ui/StepIndicator";
 import { useCompleteOnboarding } from "@/features/profile/useProfile";
 import { normalizePhone } from "@/features/whatsapp/phoneInput";
@@ -140,33 +141,11 @@ export default function OnboardingWhatsAppScreen() {
         className="left-[-80px] bottom-[-80px] w-[320px] h-[320px]"
       />
 
-      {/* ── Header ── */}
-      <View
-        className="flex-row items-center justify-between px-5"
-        style={{ paddingTop: insets.top + 16, paddingBottom: 8 }}
-      >
-        {/* Pengganti tombol kembali: layar ini bisa menjadi layar pertama tanpa riwayat */}
-        <View className="w-[22px]" />
-
-        <Text className="font-sans text-[#001d37] text-[16px] font-semibold tracking-[-0.08px] leading-[24px] pl-5">
-          Pengaturan Awal
-        </Text>
-
-        <TouchableOpacity
-          onPress={() => finishFrom("header")}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          disabled={isBusy}
-          accessibilityRole="button"
-        >
-          {isFinishing && finishSource === "header" ? (
-            <ActivityIndicator size="small" color="#74777e" />
-          ) : (
-            <Text className="font-sans text-[#74777e] text-[12px] font-normal leading-[18px]">
-              Lewati
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      <OnboardingHeader
+        onSkip={() => finishFrom("header")}
+        isSkipping={isFinishing && finishSource === "header"}
+        disabled={isBusy}
+      />
 
       <KeyboardScreen
         className="bg-none"

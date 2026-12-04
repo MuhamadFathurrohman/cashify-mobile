@@ -1,6 +1,7 @@
 import { AmbientBlob } from "@/components/ui/AmbientBlob";
 import { KeyboardScreen } from "@/components/ui/KeyboardScreen";
 import { notify } from "@/components/ui/notify";
+import { OnboardingHeader } from "@/components/ui/OnboardingHeader";
 import { StepDots } from "@/components/ui/StepIndicator";
 import { useOnboardingStore } from "@/features/onboarding/onboardingStore";
 import { useUpdateProfile } from "@/features/profile/useProfile";
@@ -117,33 +118,11 @@ export default function InitialBalanceScreen() {
         className="left-[-80px] bottom-[224px] w-[320px] h-[320px]"
       />
 
-      {/* ── Header ── */}
-      <View
-        className="flex-row items-center justify-between px-5"
-        style={{ paddingTop: insets.top + 16, paddingBottom: 8 }}
-      >
-        {/* Pengganti tombol kembali: menjaga posisi judul tetap sama */}
-        <View className="w-[22px]" />
-
-        <Text className="font-sans text-[#001d37] text-[16px] font-semibold tracking-[-0.4px] leading-[24px] pl-5">
-          Pengaturan Awal
-        </Text>
-
-        <TouchableOpacity
-          onPress={handleSkip}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          disabled={isPending || isSkipping}
-          accessibilityRole="button"
-        >
-          {isSkipping ? (
-            <ActivityIndicator size="small" color="#74777e" />
-          ) : (
-            <Text className="font-sans text-[#74777e] text-[12px] font-normal leading-[18px]">
-              Lewati
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      <OnboardingHeader
+        onSkip={handleSkip}
+        isSkipping={isSkipping}
+        disabled={isPending || isSkipping}
+      />
 
       <KeyboardScreen
         className="bg-none"
