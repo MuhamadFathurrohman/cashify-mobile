@@ -1,5 +1,12 @@
 export type TransactionType = "income" | "expense";
 export type TransactionSource = "manual" | "whatsapp" | "recurring" | "import";
+// Backend masih mencadangkan "recurring"/"import" di kontrak, tetapi belum ada
+// alur yang membuat transaksi dengan sumber tersebut. Filter hanya menawarkan
+// nilai yang benar-benar diproduksi agar hasilnya tidak selalu kosong.
+export type TransactionFilterSource = Extract<
+    TransactionSource,
+    "manual" | "whatsapp"
+>;
 export type AccountType = "cash" | "bank" | "ewallet";
 export type WhatsappStatus = "unlinked" | "pending" | "verified";
 

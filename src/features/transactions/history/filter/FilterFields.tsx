@@ -1,4 +1,8 @@
-import type { Account, Category, TransactionSource } from "@/types/api";
+import type {
+  Account,
+  Category,
+  TransactionFilterSource,
+} from "@/types/api";
 import {
   SkeletonBlock,
   SkeletonPulse,
@@ -64,20 +68,20 @@ export function FilterChip({ label, selected, onPress }: FilterChipProps) {
   );
 }
 
+// "recurring"/"import" ada di kontrak backend sebagai cadangan, tetapi belum
+// pernah dibuat oleh alur transaksi mana pun. Jangan tawarkan di filter.
 const SOURCE_OPTIONS: {
-  value: TransactionSource | "all";
+  value: TransactionFilterSource | "all";
   label: string;
 }[] = [
   { value: "all", label: "Semua" },
   { value: "manual", label: "Manual" },
   { value: "whatsapp", label: "WhatsApp" },
-  { value: "recurring", label: "Recurring" },
-  { value: "import", label: "Import" },
 ];
 
 interface FilterSourceGroupProps {
-  value: TransactionSource | "all";
-  onChange: (value: TransactionSource | "all") => void;
+  value: TransactionFilterSource | "all";
+  onChange: (value: TransactionFilterSource | "all") => void;
 }
 
 export function FilterSourceGroup({

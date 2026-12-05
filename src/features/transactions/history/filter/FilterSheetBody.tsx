@@ -2,7 +2,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type {
   Account,
   Category,
-  TransactionSource,
+  TransactionFilterSource,
   TransactionType,
 } from "@/types/api";
 import { useState } from "react";
@@ -66,8 +66,12 @@ export function FilterSheetBody({
   const [draftAccountId, setDraftAccountId] = useState<string | undefined>(
     activeFilters.account_id,
   );
-  const [draftSource, setDraftSource] = useState<TransactionSource | "all">(
-    activeFilters.source ?? "all",
+  const [draftSource, setDraftSource] = useState<
+    TransactionFilterSource | "all"
+  >(
+    activeFilters.source === "manual" || activeFilters.source === "whatsapp"
+      ? activeFilters.source
+      : "all",
   );
 
   // Chip kategori mengikuti tipe: kategori pemasukan tidak ditawarkan saat tipe
