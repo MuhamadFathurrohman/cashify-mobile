@@ -39,7 +39,10 @@
       ],
       "@react-native-vector-icons/ionicons",
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
