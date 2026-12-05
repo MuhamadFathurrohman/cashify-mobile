@@ -463,7 +463,7 @@ export function BudgetForm({
     : mode === "edit"
       ? "Simpan Perubahan"
       : step === "total"
-        ? "Lanjut: Pilih Kategori"
+        ? "Lanjut ke Kategori"
         : mode === "create"
           ? "Simpan Anggaran"
           : "Simpan Anggaran per Kategori";
