@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.cashify.app",
+      "versionCode": 1,
       "icon": "./assets/images/app-icon.png",
       "adaptiveIcon": {
         "backgroundColor": "#f8f9ff",
