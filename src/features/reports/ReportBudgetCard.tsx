@@ -9,8 +9,8 @@ import {
 import { formatBalance, formatPlainRupiah } from "@/utils/money";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { Pressable, Text, View } from "react-native";
-import type { CategoryVisual } from "./ReportCategorySection";
 import { ReportBudgetCategoryRow } from "./ReportBudgetCategoryRow";
+import type { CategoryVisual } from "./ReportCategorySection";
 
 const CARD = "rounded-2xl border border-[rgba(196,198,206,0.3)] bg-white p-5";
 
@@ -19,12 +19,14 @@ interface ReportBudgetCardProps {
   // "November 2026" untuk 1 Bulan; "6 bulan terakhir" untuk jendela.
   periodLabel: string;
   isWindow: boolean;
+  // true hanya untuk bulan berjalan pada tab 1 Bulan.
+  isCurrentMonth: boolean;
   monthsInWindow: number;
   isError: boolean;
   partialError: boolean;
   onRetry: () => void;
   onOpenDetail: () => void;
-  // Hanya dikirim untuk bulan berjalan pada tab 1 Bulan.
+  // Selalu dikirim saat parent menyediakan aksi; label menyesuaikan periode.
   onManageBudget?: () => void;
   visuals: Map<string, CategoryVisual>;
 }
@@ -37,11 +39,7 @@ function ErrorCard({ onRetry }: { onRetry: () => void }) {
           className="h-10 w-10 items-center justify-center rounded-2xl"
           style={{ backgroundColor: "rgba(237,118,88,0.12)" }}
         >
-          <Ionicons
-            name="cloud-offline-outline"
-            size={20}
-            color="#ed7658"
-          />
+          <Ionicons name="cloud-offline-outline" size={20} color="#ed7658" />
         </View>
         <View className="flex-1">
           <Text className="font-sans text-sm font-semibold leading-5 text-[#121c2a]">
@@ -70,12 +68,21 @@ function ErrorCard({ onRetry }: { onRetry: () => void }) {
 function EmptyCard({
   periodLabel,
   isWindow,
+  isCurrentMonth,
   onManageBudget,
 }: {
   periodLabel: string;
   isWindow: boolean;
+  isCurrentMonth: boolean;
   onManageBudget?: () => void;
 }) {
+  const actionLabel = isCurrentMonth
+    ? "Buat Anggaran"
+    : "Buat Anggaran Bulan Ini";
+  const description = isCurrentMonth
+    ? "Buat anggaran bulanan untuk melihat realisasi di laporan."
+    : "Buat anggaran bulan berjalan agar pengeluaran tetap terpantau.";
+
   return (
     <View className={CARD}>
       <View className="flex-row items-center gap-3">
@@ -92,7 +99,7 @@ function EmptyCard({
               : `Belum ada anggaran untuk ${periodLabel}`}
           </Text>
           <Text className="font-sans mt-[2px] text-[11px] leading-4 text-[#74777e]">
-            Buat anggaran bulanan untuk melihat realisasi di laporan.
+            {description}
           </Text>
         </View>
       </View>
@@ -100,13 +107,19 @@ function EmptyCard({
         <Pressable
           onPress={onManageBudget}
           accessibilityRole="button"
-          accessibilityLabel="Buat anggaran bulan ini"
-          android_ripple={{ color: "rgba(0,0,0,0.05)", borderless: true }}
-          className="mt-4 self-start rounded-full bg-[#006c50] px-4 py-2 active:opacity-80"
+          accessibilityLabel={actionLabel}
+          android_ripple={{ color: "rgba(255,255,255,0.2)", borderless: false }}
+          className="mt-4 self-center overflow-hidden rounded-full active:opacity-80"
         >
-          <Text className="font-sans text-xs font-semibold text-white">
-            Buat Anggaran
-          </Text>
+          {/* Latar di View: warna pada Pressable tidak dirender di aplikasi ini. */}
+          <View
+            className="min-w-[280px] h-[35px] items-center justify-center rounded-full px-6"
+            style={{ backgroundColor: "#006c50" }}
+          >
+            <Text className="font-sans text-xs font-semibold text-white">
+              {actionLabel}
+            </Text>
+          </View>
         </Pressable>
       ) : null}
     </View>
@@ -120,6 +133,7 @@ export function ReportBudgetCard({
   summary,
   periodLabel,
   isWindow,
+  isCurrentMonth,
   monthsInWindow,
   isError,
   partialError,
@@ -134,6 +148,7 @@ export function ReportBudgetCard({
       <EmptyCard
         periodLabel={periodLabel}
         isWindow={isWindow}
+        isCurrentMonth={isCurrentMonth}
         onManageBudget={onManageBudget}
       />
     );

@@ -73,6 +73,7 @@ export function ReportSection({
 }: ReportSectionProps) {
   const tabBarSpace = useTabBarClearance();
   const isWindow = period !== "1";
+  const isCurrentMonth = !isWindow && month === currentMonth();
   const windowMonths = isWindow ? PERIOD_MONTHS[period] : 0;
 
   // Flag ini memisahkan skeleton karena pindah periode dari spinner karena
@@ -205,14 +206,15 @@ export function ReportSection({
           summary={activeBudget.summary}
           periodLabel={isWindow ? periodLabel : formatMonthLabel(month)}
           isWindow={isWindow}
+          isCurrentMonth={isCurrentMonth}
           monthsInWindow={windowMonths || 1}
           isError={activeBudget.isError}
           partialError={activeBudget.partialError}
           onRetry={activeBudget.retry}
           onOpenDetail={() => setBudgetDetailOpen(true)}
           onManageBudget={
-            !isWindow && month === currentMonth()
-              ? () => onManageBudget?.(activeBudget.summary?.budgetIds[0])
+            onManageBudget
+              ? () => onManageBudget(activeBudget.summary?.budgetIds[0])
               : undefined
           }
           visuals={visuals}
