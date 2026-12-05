@@ -114,8 +114,11 @@ export function useSessionGuard() {
     // grup (auth) dan (onboarding) tidak punya index sendiri, sehingga fallback
     // bawaan navigator berupa path grup ("/(auth)") tidak cocok dengan rute mana
     // pun dan berakhir di layar "Unmatched Route".
+    //
+    // Saat bootstrap masih "loading", Stack sudah terpasang di balik splash,
+    // jadi arahkan ke /login agar selalu ada rute konkret yang valid.
     const redirectTo: Href =
-        status === "signedOut"
+        status === "signedOut" || status === "loading"
             ? "/login"
             : status === "needsOnboarding"
               ? ONBOARDING_ROUTE[resolveOnboardingStep(progress, userId)]
