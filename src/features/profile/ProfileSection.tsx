@@ -102,6 +102,11 @@ export function ProfileSection() {
     [monthOptions],
   );
   const budgetDetail = useBudgetDetail(activeId);
+  // `isPending` tetap true saat query detail disabled (tidak ada anggaran),
+  // jadi skeleton hanya boleh mengikuti fetch yang benar-benar berjalan.
+  const budgetPositionsPending = budgets.isPending || budgetDetail.isLoading;
+  const budgetPositions =
+    activeId === null ? 0 : (budgetDetail.data?.categories.length ?? 0);
   const report = useMonthlyReport(currentMonth());
   const whatsapp = useWhatsAppStatus();
 
@@ -193,11 +198,11 @@ export function ProfileSection() {
           <View className="rounded-[16px] border border-[rgba(196,198,206,0.3)] bg-white p-[13px]">
             <View className="flex-row items-center justify-center">
               <View className="flex-1 items-center px-1">
-                {budgetDetail.isPending ? (
+                {budgetPositionsPending ? (
                   <SkeletonBlock className="h-5 w-10 rounded-md" />
                 ) : (
                   <Text className="font-sans text-base font-semibold leading-[22px] text-[#001d37]">
-                    {budgetDetail.data?.categories.length ?? 0}
+                    {budgetPositions}
                   </Text>
                 )}
                 <Text className="font-sans mt-[2px] text-[10px] font-semibold uppercase tracking-[0.4px] text-[#43474d]">
