@@ -28,10 +28,10 @@ Transactions can be added manually in the app or sent to a WhatsApp bot, which r
 | Local storage | Expo Secure Store (tokens, onboarding progress) |
 | Animation and gestures | React Native Reanimated, React Native Gesture Handler |
 | Graphics | React Native SVG |
-| Lists | FlashList |
+| Lists | React Native FlatList |
 | Notifications | In-app notification center over HTTP; WhatsApp delivery handled by the backend |
 | UI feedback | Ionicons, sonner-native |
-| Backend access | Supabase JS, Google Sign-In |
+| Backend access | REST API, Google Sign-In |
 | Tooling | ESLint, TypeScript, Expo CLI, EAS |
 
 The app talks to a separately maintained Cashify backend over HTTP.
