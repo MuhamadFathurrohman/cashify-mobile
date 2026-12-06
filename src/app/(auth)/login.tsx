@@ -202,10 +202,10 @@ export default function LoginScreen() {
                 style={{ width: "100%" }}
               >
                 <View className="w-full items-center gap-1 pb-5">
-                  <Text className="font-sans text-[#001d37] text-[20px] font-semibold leading-[26px] tracking-[-0.3px] text-center">
+                  <Text className="w-full font-sans text-[#001d37] text-[20px] font-semibold tracking-[-0.3px] text-center">
                     Selamat Datang Kembali
                   </Text>
-                  <Text className="font-sans text-[#43474d] text-[12px] font-normal leading-[16px] text-center">
+                  <Text className="w-full font-sans text-[#43474d] text-[12px] font-normal text-center">
                     Masuk untuk melanjutkan pengelolaan keuanganmu.
                   </Text>
                 </View>
@@ -272,12 +272,13 @@ export default function LoginScreen() {
                   />
 
                   {/* Lupa password */}
-                  <View className="items-end">
+                  <View className="w-full items-end">
                     <TouchableOpacity
+                      className="w-full"
                       onPress={() => router.push("/(auth)/forgot-password")}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <Text className="font-sans text-[#006c50] text-[12px] font-semibold tracking-[0.24px] leading-[16px]">
+                      <Text className="w-full text-right font-sans text-[#006c50] text-[12px] font-semibold tracking-[0.24px]">
                         Lupa password?
                       </Text>
                     </TouchableOpacity>
@@ -300,7 +301,7 @@ export default function LoginScreen() {
                     {isPending ? (
                       <ActivityIndicator size="small" color="#ffffff" />
                     ) : (
-                      <Text className="font-sans text-white text-[16px] font-semibold tracking-[-0.16px] leading-[22px]">
+                      <Text className="w-full text-center font-sans text-white text-[16px] font-semibold tracking-[-0.16px]">
                         Masuk
                       </Text>
                     )}
@@ -310,8 +311,8 @@ export default function LoginScreen() {
                 {/* Divider ATAU */}
                 <View className="w-full items-center justify-center">
                   <View className="w-full h-px bg-[rgba(196,198,206,0.4)]" />
-                  <View className="absolute bg-white px-3">
-                    <Text className="font-sans text-[#74777e] text-[10px] font-semibold tracking-[0.5px] uppercase leading-[14px]">
+                  <View className="absolute w-[88px] items-center bg-white">
+                    <Text className="w-full text-center font-sans text-[#74777e] text-[10px] font-semibold tracking-[0.5px] uppercase">
                       ATAU
                     </Text>
                   </View>
@@ -320,36 +321,35 @@ export default function LoginScreen() {
                 {/* Tombol Google */}
                 <TouchableOpacity
                   ref={googleRef}
-                  className="h-[50px] w-full rounded-[16px] border border-[rgba(196,198,206,0.5)] bg-white flex-row items-center justify-center gap-3"
+                  className="min-h-[50px] w-full rounded-[16px] border border-[rgba(196,198,206,0.5)] bg-white flex-row items-center justify-center px-4 py-3"
                   onPress={handleGoogleLogin}
                   activeOpacity={0.8}
                   disabled={isPending || isGooglePending || isGoogleSigningIn}
                 >
-                  <Image
-                    source={iconGoogle}
-                    className="w-5 h-5"
-                    resizeMode="contain"
-                  />
-                  <Text className="font-sans text-[#001d37] text-[14px] font-medium tracking-[-0.16px] leading-[20px]">
-                    Lanjutkan dengan Google
-                  </Text>
+                  <View className="w-full max-w-[220px] flex-row items-center gap-3">
+                    <Image
+                      source={iconGoogle}
+                      className="w-5 h-5"
+                      resizeMode="contain"
+                    />
+                    <Text className="flex-1 text-left font-sans text-[#001d37] text-[14px] font-medium tracking-[-0.16px]">
+                      Lanjutkan dengan Google
+                    </Text>
+                  </View>
                 </TouchableOpacity>
 
                 {/* Daftar akun */}
-                <View className="flex-row items-center justify-center pt-1">
-                  <Text className="font-sans text-[#43474d] text-[12px] font-normal leading-[16px]">
-                    Belum punya akun?{" "}
-                  </Text>
-                  <TouchableOpacity
+                <Text className="w-full px-2 pt-1 text-center font-sans text-[#43474d] text-[12px] font-normal">
+                  Belum punya akun?{" "}
+                  <Text
+                    className="font-semibold text-[#006c50] tracking-[0.24px]"
                     onPress={() => router.push("/(auth)/register")}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    accessibilityRole="button"
+                    accessibilityRole="link"
+                    suppressHighlighting
                   >
-                    <Text className="font-sans text-[#006c50] text-[12px] font-semibold tracking-[0.24px] leading-[16px]">
-                      Daftar sekarang
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+                    Daftar sekarang
+                  </Text>
+                </Text>
               </View>
             </Animated.View>
           </View>
@@ -362,21 +362,11 @@ export default function LoginScreen() {
             className="w-full pt-8 gap-3 items-center"
             style={{ paddingBottom: insets.bottom + 16 }}
           >
-            <View className="flex-row items-center justify-center opacity-60 gap-4">
-              <TouchableOpacity>
-                <Text className="font-sans text-[#74777e] text-[10px] font-semibold tracking-[0.4px] leading-[14px]">
-                  Kebijakan Privasi
-                </Text>
-              </TouchableOpacity>
-              <Text className="font-sans text-[#74777e] text-[10px] font-semibold">
-                •
-              </Text>
-              <TouchableOpacity>
-                <Text className="font-sans text-[#74777e] text-[10px] font-semibold tracking-[0.4px] leading-[14px]">
-                  Syarat & Ketentuan
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <Text className="w-full px-4 text-center font-sans text-[#74777e] text-[10px] font-semibold opacity-60">
+              <Text className="tracking-[0.4px]">Kebijakan Privasi</Text>
+              {"   •   "}
+              <Text className="tracking-[0.4px]">Syarat & Ketentuan</Text>
+            </Text>
           </View>
         </View>
       </KeyboardScreen>

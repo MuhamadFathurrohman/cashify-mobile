@@ -88,10 +88,10 @@ export function FloatingInput({
   return (
     <View className="w-full gap-[2px]">
       {/* Label — muncul di atas input saat fokus atau ada value */}
-      <Animated.View style={[labelAnimatedStyle, { height: 18 }]}>
+      <Animated.View style={[labelAnimatedStyle, { minHeight: 18 }]}>
         <Text
           style={{ color: labelColor }}
-          className="font-sans text-[12px] font-semibold tracking-[0.24px] leading-[16px] pl-[2px]"
+          className="w-full font-sans text-[12px] font-semibold tracking-[0.24px] pl-[2px]"
         >
           {label}
         </Text>
@@ -147,7 +147,7 @@ export function FloatingInput({
 
       {/* Pesan error */}
       {error && (
-        <Text className="font-sans text-red-500 text-[11px] leading-[14px] pl-[4px]">
+        <Text className="w-full font-sans text-red-500 text-[11px] pl-[4px]">
           {error}
         </Text>
       )}
