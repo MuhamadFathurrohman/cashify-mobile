@@ -6,6 +6,7 @@ import {
   type RecoveryLink,
 } from "@/features/auth/recoveryLinkStore";
 import { useAuthStore } from "@/features/auth/authStore";
+import { useTransactionRealtime } from "@/features/realtime/useTransactionRealtime";
 import { useSessionGuard } from "@/hooks/useSessionGuard";
 import { APP_FONTS } from "@/lib/fonts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -52,6 +53,7 @@ const queryClient = new QueryClient({
 function RootLayoutNav() {
   const router = useRouter();
   const pathname = usePathname();
+  useTransactionRealtime();
   const { isReady, redirectTo } = useSessionGuard();
   const status = useAuthStore((state) => state.status);
   const recoveryLink = useSyncExternalStore(

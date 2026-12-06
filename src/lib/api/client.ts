@@ -4,6 +4,8 @@ import type { ApiError, RefreshRequest, RefreshResponse } from "@/types/api";
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 // Batas tunggu respons; tanpa ini fetch bisa menggantung (mis. bootstrap macet di splash)
 const REQUEST_TIMEOUT_MS = 15_000;
+// Refresh sedikit lebih awal agar token Realtime tidak sempat kedaluwarsa.
+const EXPIRY_SKEW_MS = 60_000;
 
 export class ApiRequestError extends Error {
     constructor(
@@ -97,7 +99,11 @@ function toApiError(status: number, body: unknown): ApiRequestError {
 
 function isRefreshResponse(body: unknown): body is RefreshResponse {
     const session = (body as Partial<RefreshResponse> | undefined)?.session;
-    return !!session?.access_token && !!session?.refresh_token;
+    return (
+        !!session?.access_token &&
+        !!session?.refresh_token &&
+        typeof session.expires_at === "number"
+    );
 }
 
 // true = token baru tersimpan, false = refresh token ditolak (sesi berakhir).
@@ -117,6 +123,7 @@ async function doRefresh(): Promise<boolean> {
         await saveTokens({
             accessToken: body.session.access_token,
             refreshToken: body.session.refresh_token,
+            expiresAt: body.session.expires_at,
         });
         return true;
     }
@@ -135,6 +142,38 @@ function refreshSession(): Promise<boolean> {
         });
     }
     return refreshing;
+}
+
+// Dipakai Supabase Realtime lewat callback `accessToken`. Callback ini dipanggil
+// saat connect dan setiap heartbeat, jadi token yang dikembalikan harus masih
+// valid. Refresh dilakukan sedikit sebelum kedaluwarsa agar channel tidak
+// tertutup di tengah sesi.
+export async function getFreshAccessToken(): Promise<string | null> {
+    const tokens = await getTokens();
+    if (!tokens) return null;
+
+    const expiresAtMs = tokens.expiresAt
+        ? tokens.expiresAt * 1000
+        : 0;
+    if (expiresAtMs - Date.now() > EXPIRY_SKEW_MS) {
+        return tokens.accessToken;
+    }
+
+    try {
+        const refreshed = await refreshSession();
+        if (!refreshed) {
+            // Refresh token ditolak: sesi memang sudah berakhir.
+            await expireSession();
+            return null;
+        }
+
+        const fresh = await getTokens();
+        return fresh?.accessToken ?? null;
+    } catch {
+        // Gangguan jaringan: biarkan request REST yang menangani kegagalan.
+        // Token lama masih bisa dipakai sampai benar-benar kedaluwarsa.
+        return tokens.accessToken;
+    }
 }
 
 async function request<T>(

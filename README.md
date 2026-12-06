@@ -31,7 +31,7 @@ Transactions can be added manually in the app or sent to a WhatsApp bot, which r
 | Lists | React Native FlatList |
 | Notifications | In-app notification center over HTTP; WhatsApp delivery handled by the backend |
 | UI feedback | Ionicons, sonner-native |
-| Backend access | REST API, Google Sign-In |
+| Backend access | REST API, Supabase Realtime, Google Sign-In |
 | Tooling | ESLint, TypeScript, Expo CLI, EAS |
 
-The app talks to a separately maintained Cashify backend over HTTP.
+The app talks to a separately maintained Cashify backend over HTTP. Supabase Realtime is used only to notify the app that transaction data changed, after which the existing REST queries refetch.

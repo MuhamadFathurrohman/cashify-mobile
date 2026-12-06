@@ -24,6 +24,7 @@ async function loginApi(payload: LoginRequest): Promise<LoginResponse> {
     await saveTokens({
         accessToken: response.session.access_token,
         refreshToken: response.session.refresh_token,
+        expiresAt: response.session.expires_at,
     });
     return response;
 }
@@ -55,6 +56,7 @@ async function googleAuthApi(payload: GoogleAuthRequest): Promise<GoogleAuthResp
     await saveTokens({
         accessToken: response.session.access_token,
         refreshToken: response.session.refresh_token,
+        expiresAt: response.session.expires_at,
     });
     return response;
 }
@@ -96,6 +98,7 @@ export function useCompleteRegistration() {
             await saveTokens({
                 accessToken: session.access_token,
                 refreshToken: session.refresh_token,
+                expiresAt: session.expires_at,
             });
         },
         onSuccess: (_data, { user }) => {
